@@ -29,10 +29,17 @@ class WorkflowContracts(unittest.TestCase):
         self.assertIn('x622_clock.h',info['headers'])
         self.assertEqual(info['headers']['x622_net.h'],digest(ROOT/'sdk/xapp/x622_net.h'))
 
-    def test_preserved_prompt_and_short_entry(self):
-        prompt = '按 https://site.flashbot5.com/developer/v1/index.json 对应 SDK 的 docs/ai-workflow.md 开发 XApp：【需求】。'
-        for file in ('README.md', 'docs/ai-workflow.md'):
-            self.assertIn(prompt, (ROOT/file).read_text(encoding='utf-8'))
+    def test_single_sentence_api217_prompt_and_short_entry(self):
+        prompt = (ROOT/'docs/xapp-prompt.txt').read_text(encoding='utf-8').strip()
+        self.assertEqual(len(prompt.splitlines()), 1)
+        self.assertEqual(prompt.count('。'), 1)
+        for required in ('raw.githubusercontent.com', 'gitee.com', '.xapp',
+                         'api_major=2', 'api_minor=17', '无需兼容旧版', '【填写需求】'):
+            self.assertIn(required, prompt)
+        self.assertIn('](docs/xapp-prompt.txt)', (ROOT/'README.md').read_text(encoding='utf-8'))
+        workflow = (ROOT/'docs/ai-workflow.md').read_text(encoding='utf-8')
+        self.assertIn('](xapp-prompt.txt)', workflow)
+        self.assertIn('`api_minor: 17`', workflow)
         self.assertLess((ROOT/'docs/ai-workflow.md').stat().st_size, 4000)
         rules = (ROOT/'docs/ai-reference.md').read_text(encoding='utf-8')
         for group in ('BASE', 'ENV', 'APP', 'ABI', 'RUN', 'KEY', 'GFX', 'MEM', 'AUD', 'NET', 'IO', 'STATE', 'TEST', 'SHIP'):

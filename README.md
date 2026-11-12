@@ -28,11 +28,7 @@ python tools/workflow.py build --app work/my-app
 
 ## 给 AI 的复制入口
 
-[复制 API 2.17 固定版本提示词](docs/xapp-prompt.txt)。仍可通过下方提示词使用官网索引提供的版本。
-
-```text
-按 https://site.flashbot5.com/developer/v1/index.json 对应 SDK 的 docs/ai-workflow.md 开发 XApp：【需求】。
-```
+[复制 API 2.17 一句话提示词](docs/xapp-prompt.txt)，填入需求后发给 AI。
 
 [精简执行入口](docs/ai-workflow.md)按实际能力返回真实声明和规则。完整规则保留在 [ai-reference.md](docs/ai-reference.md)。源码齐全的集成可一次提交 JSON 请求从创建到交付，详见[自动化接口](docs/workflow-automation.md)。
 

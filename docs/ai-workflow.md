@@ -1,14 +1,8 @@
 # AI 开发 XApp：自动工作流
 
-API 2.17 固定标签为 `sdk-2026.11.11.1`。复用同版 SDK，或从 GitHub/Gitee 浅克隆一次。发行 ZIP 按配套清单校验。在 SDK 根目录运行，需要 Python 3.10+。[固定版提示词](xapp-prompt.txt)。
+API 2.17 固定标签为 `sdk-2026.11.11.1`。复用同版 SDK，或从 GitHub/Gitee 浅克隆一次。发行 ZIP 按配套清单校验。在 SDK 根目录运行，需要 Python 3.10+。[一句话提示词](xapp-prompt.txt)。
 
-使用 2.17 新能力前，提醒用户将设备更新到支持 API 2.17 的固件。API 2.17 已在配套系统 2.0.32 验收，2.0.36 继续提供 API 2.17。
-
-跟随官网版本时可继续用原提示词：
-
-```text
-按 https://site.flashbot5.com/developer/v1/index.json 对应 SDK 的 docs/ai-workflow.md 开发 XApp：【需求】。
-```
+新 XApp 一律以 API 2.17 为最低版本。创建模板后在 `app.json` 显式设置 `api_major: 2`、`api_minor: 17`，使用一次 JSON `run` 时在 `manifest` 指定这两个字段。构建后核对最终 `.xapp` 包头为 2.17，无需为旧版实现回退。安装要求支持 API 2.17 的固件，例如 2.0.36。
 
 ## 常规只做两步
 
@@ -20,7 +14,7 @@ python tools/workflow.py prepare --app work/my-app --id my-app --name "My App" -
 
 直接使用响应的 `context_text` 与 `editable_files`，不重复读文件。工具提供相关规则、真实 API 声明与结构；不全读历史或未用能力。自定义中文名缺字时自动准备锁定的公开字体与隔离依赖。只补业务、UI、资源生成和测试，沿用模板的启动松手、退出、首屏与清理。能力：ui/gfx/audio/http/net/ble/opus/stream/tracker/signal/datagram/crypto/gateway/storage/device。
 
-首次写全业务、资源生成器和最坏分支测试，不拆成计划、骨架、补资源等多轮。JSON 请求的 `imports` 追加实际业务接口，工具核对存在性并计算权限和 API 版本；不自动放宽显式限制。
+首次写全业务、资源生成器和最坏分支测试，不拆成计划、骨架、补资源等多轮。JSON 请求的 `imports` 追加实际业务接口，工具核对接口和权限要求，并验证它们满足指定的 API 版本。
 
 2. 编写完成后，一次交付：
 
