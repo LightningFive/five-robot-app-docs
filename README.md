@@ -1,6 +1,6 @@
 # 五号机器人 XApp SDK
 
-**SDK 2026.11.11.1 · API 2.17 · XApp 包格式 1**。新增 Wi-Fi 与 BLE 外设共存、WSS、受限 HTTP/WS 请求头和双向 Opus。新接口已在 2.0.32 / API 2.17 配套固件验收，2.0.36 继续提供 API 2.17。本次 SDK 更新了内存错误处理和交付指引。开发资料可从下方 Git 镜像取得，设备系统更新以官方渠道为准。[API 2.17 合同](docs/api-2.17.md) · [无线共存指南](docs/wifi-ble-coexist.md)。
+**SDK 2026.11.12.1 · API 2.17 · XApp 包格式 1**。新增 Wi-Fi 与 BLE 外设共存、WSS、受限 HTTP/WS 请求头和双向 Opus。新接口已在 2.0.32 / API 2.17 配套固件验收，2.0.36 继续提供 API 2.17。本版 SDK 统一构建 API 2.17 的 XApp。开发资料可从下方 Git 镜像取得，设备系统更新以官方渠道为准。[API 2.17 合同](docs/api-2.17.md) · [无线共存指南](docs/wifi-ble-coexist.md)。
 
 制作设备主题：先读[主题 AI 制作入口](docs/theme-ai.md)。把入口中的一句话加上风格需求发给 AI，按公开数据合同制作原生 240×240 预览、`.xtheme`、源码和验证记录。主题资料独立修订，见[主题机器索引](docs/themes/index.json)与[可复制纯文本](docs/themes/prompt.txt)。
 
@@ -10,9 +10,9 @@
 
 [GitHub](https://github.com/LightningFive/five-robot-app-docs) · [Gitee](https://gitee.com/yorium/five-robot-app-docs) · [官方版本索引和 SDK 下载](https://site.flashbot5.com/developer/v1/index.json) · [安装工作台](https://site.flashbot5.com/install)
 
-API 2.17 开发固定 Git 标签 `sdk-2026.11.11.1`，整套使用同一发行的头文件、工具和示例。安装 2.17 应用前，确认设备已运行支持 API 2.17 的配套固件。
+API 2.17 开发固定 Git 标签 `sdk-2026.11.12.1`，整套使用同一发行的头文件、工具和示例。安装 2.17 应用前，确认设备已运行支持 API 2.17 的配套固件。
 
-上一版资料见 [2026.10.30.1 发行说明](docs/release-2026.10.30.1.md)。
+旧版 SDK 见[历史归档](docs/sdk-archive.md)。
 
 ## 开始
 
@@ -28,7 +28,7 @@ python tools/workflow.py build --app work/my-app
 
 ## 给 AI 的复制入口
 
-[复制 API 2.17 一句话提示词](docs/xapp-prompt.txt)，填入需求后发给 AI。
+[复制一句话提示词](docs/xapp-prompt.txt)，填入需求后发给 AI。
 
 [精简执行入口](docs/ai-workflow.md)按实际能力返回真实声明和规则。完整规则保留在 [ai-reference.md](docs/ai-reference.md)。源码齐全的集成可一次提交 JSON 请求从创建到交付，详见[自动化接口](docs/workflow-automation.md)。
 

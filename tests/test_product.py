@@ -50,7 +50,7 @@ class Products(unittest.TestCase):
     def package(self,raw_launcher=None,**options):
         with tempfile.TemporaryDirectory() as directory:
             folder=Path(directory);(folder/'app.wasm').write_bytes(wasm(**options))
-            (folder/'app.json').write_text(json.dumps(dict(id='test-app',name='Test App',version='1.0.0',api_major=2,api_minor=15,permissions=3)))
+            (folder/'app.json').write_text(json.dumps(dict(id='test-app',name='Test App',version='1.0.0',api_major=2,api_minor=17,permissions=3)))
             with redirect_stdout(io.StringIO()):
                 xapp_tool.command_pack(SimpleNamespace(manifest=folder/'app.json',wasm=folder/'app.wasm',resources=None,output=folder/'app.xapp'))
             data=(folder/'app.xapp').read_bytes()

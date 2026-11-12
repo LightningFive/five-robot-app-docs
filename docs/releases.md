@@ -1,8 +1,8 @@
-> 当前工件修订为 2026.11.11.1 / API 2.17，Git 标签为 `sdk-2026.11.11.1`。本次 SDK 的 Git 镜像发布与官网索引、设备 OTA 分开。
+> 当前工件修订为 2026.11.12.1 / API 2.17，Git 标签为 `sdk-2026.11.12.1`。本次 SDK 的 Git 镜像发布与官网索引、设备 OTA 分开。
 
 # SDK 发行和镜像规范
 
-本次 SDK 发行号为 2026.11.11.1，API 为 2.17，XApp 包格式为 1。历史发行及旧 API 继续兼容。此次修订更新开发提示词和内存指引。公开接口、头文件、包校验规则和工具沿用 2026.11.05.5 已发布的内容。本版重新核对并修正五个公开文件的快照哈希。
+本版 SDK 构建 API 2.17 的 XApp，包格式为 1。模板、工作流和打包器均使用同一目标。旧版 SDK 见[历史归档](sdk-archive.md)。
 GitHub 与 Gitee 发布相同 commit/tag；发行 ZIP 由同一份冻结字节生成，历史标签和资源不可原地覆盖。
 
 ## 下载契约
@@ -33,7 +33,7 @@ GET /developer/releases/<sdk_release>/file?path=<public-relative-path>
 先运行 `python tools/test_sdk.py`，提交全部公开修改，再执行：
 
 ```sh
-python tools/release.py --output dist/releases/2026.11.11.1
+python tools/release.py --output dist/releases/2026.11.12.1
 ```
 
 工具仅打包已提交且通过公开目录白名单的文件，拒绝覆盖现有发行目录；同一源码树可重复得到相同 ZIP 字节。

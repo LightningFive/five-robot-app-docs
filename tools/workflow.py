@@ -145,11 +145,13 @@ def blueprint(manifest, selected, requested=None, explicit=None):
     """Fail before downloads; derive ordinary metadata instead of asking a model to calculate it."""
     api = read_json(ROOT/'api.json')
     explicit = explicit or {}
-    from xapp.xapp_tool import integer_in
-    major, minor_limit = map(int, api['api_version'].split('.'))
+    from xapp.xapp_tool import build_api, integer_in
+    try:
+        major, minor = build_api(manifest)
+    except ValueError as error:
+        raise ValueError(f'WF-API: {error}') from error
     limits = api['limits']
-    bounds = {'api_major':(major, major), 'api_minor':(1, minor_limit),
-              'permissions':(0, limits['permission_mask']), 'linear_memory':(0, limits['host_heap']),
+    bounds = {'permissions':(0, limits['permission_mask']), 'linear_memory':(0, limits['host_heap']),
               'stack':tuple(limits['c_stack_bytes']), 'event_queue':tuple(limits['event_queue']),
               'tick_ms':tuple(limits['tick_ms'])}
     for key, (minimum, maximum) in bounds.items():
@@ -167,11 +169,8 @@ def blueprint(manifest, selected, requested=None, explicit=None):
     if missing:
         raise ValueError('WF-API: unsupported API before code generation: '+', '.join(sorted(missing)))
     permissions = 0
-    minor = 11  # A product must support the public exit interface.
     for name in imports:
-        item = functions[name]
-        permissions |= item['permission_mask']
-        minor = max(minor, int(item['minimum_api'].split('.')[1]))
+        permissions |= functions[name]['permission_mask']
     allowed = 3
     masks = {'storage':4, 'audio':512, 'http':96, 'ble':256, 'stream':1536,
              'tracker':512, 'signal':1024, 'datagram':8192, 'gateway':32, 'device':6168}
@@ -189,14 +188,11 @@ def blueprint(manifest, selected, requested=None, explicit=None):
         raise ValueError('WF-CAPABILITY: selected APIs need a capability not included in this task')
     if 'permissions' in explicit and permissions & ~explicit['permissions']:
         raise ValueError('WF-PERMISSION: explicit permission restriction does not cover requested APIs')
-    if 'api_minor' in explicit and explicit['api_minor'] < minor:
-        raise ValueError('WF-API: requested APIs exceed the explicitly selected device API')
     manifest['required_imports'] = list(dict.fromkeys(imports))
     if 'permissions' not in explicit:
         manifest['permissions'] = permissions
-    if 'api_minor' not in explicit:
-        manifest['api_minor'] = max(manifest.get('api_minor', 0), minor)
-    return {'status':'checked', 'imports':manifest['required_imports'], 'minimum_api':'2.'+str(minor),
+    manifest['api_major'], manifest['api_minor'] = major, minor
+    return {'status':'checked', 'imports':manifest['required_imports'], 'minimum_api':f'{major}.{minor}',
             'permission_mask':manifest['permissions'], 'automatic_metadata':True}
 
 
@@ -316,7 +312,7 @@ def _prepare(args, request=None):
         path.write_bytes(raw)
     created = read_json(app/'app.json')
     created.update(override)
-    for key in ('required_imports','permissions','api_minor'):
+    for key in ('required_imports','permissions','api_major','api_minor'):
         created[key] = manifest[key]
     write_json(app/'app.json', created)
     write_json(app/'workflow.json', config)

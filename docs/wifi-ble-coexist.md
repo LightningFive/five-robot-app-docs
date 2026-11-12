@@ -1,6 +1,6 @@
 # Wi-Fi 与 BLE 共存
 
-SDK 2026.11.11.1 的 Git 标签为 `sdk-2026.11.11.1`。设备需要支持 **API 2.17**。配套系统 2.0.32 已在原生 USB 新板和 CH343 旧板验收。
+SDK 2026.11.12.1 的 Git 标签为 `sdk-2026.11.12.1`。设备需要支持 **API 2.17**。配套系统 2.0.32 已在原生 USB 新板和 CH343 旧板验收。
 
 1. 在 `app.json` 中设置 `api_major: 2`、`api_minor: 17`。同时申请 `X622_PERMISSION_WIFI_CONNECT` 和 `X622_PERMISSION_BLE_ADVERTISE`（共 `0x120`）。HTTP 业务还需申请 `X622_PERMISSION_NETWORK_HTTP`，并保留模板及实际使用功能的权限。共存标志复用 `ble_open` 的结构，单凭导入名只能推导到 2.16。
 2. 在版本化 `x622_ble_config_t` 中设置 `version = X622_BLE_CONFIG_VERSION`、`size = sizeof(config)`，完整填写实际角色的描述符。对 `flags` 按位加上 `X622_BLE_COEXIST_WIFI`，用 `x622_ble_open(&config, sizeof(config))` 开启 BLE 外设。GATT 流使用三个不同的非零 UUID。见[会话结构](../sdk/xapp/x622_ble_session.h)与 [BLE 基础示例](../examples/ble-session/README.md)。

@@ -4,6 +4,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+import zlib
 from test_tools import module
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -13,6 +14,30 @@ from workflow_context import context
 from xapp import xapp_tool
 
 class Api217(unittest.TestCase):
+    def test_default_build_is_217_and_legacy_packages_are_still_readable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            args = SimpleNamespace(manifest=root/'app.json', wasm=root/'app.wasm',
+                                   resources=None, output=root/'app.xapp')
+            args.wasm.write_bytes(module())
+            manifest = dict(id='api-test', name='Test', version='1', permissions=3)
+            args.manifest.write_text(json.dumps(manifest), encoding='utf-8')
+            xapp_tool.command_pack(args)
+            blob = args.output.read_bytes()
+            header = xapp_tool.verify_bytes(blob)
+            self.assertEqual((header['api_major'], header['api_minor']), (2, 17))
+            legacy = xapp_tool.unpack_header(blob)
+            legacy['api_minor'] = 16
+            raw = xapp_tool.HEADER.pack(*legacy.values())
+            legacy['crc32'] = zlib.crc32(raw[:-4]) & 0xffffffff
+            old_blob = xapp_tool.HEADER.pack(*legacy.values()) + blob[xapp_tool.HEADER_SIZE:]
+            self.assertEqual(xapp_tool.verify_bytes(old_blob)['api_minor'], 16)
+            manifest['api_minor'] = 16
+            args.manifest.write_text(json.dumps(manifest), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'API 2.17'):
+                xapp_tool.command_pack(args)
+            self.assertEqual(args.output.read_bytes(), blob)
+
     def test_new_import_gates_and_old_contracts(self):
         names={'ws_open_ex','ws_status_ex','http_request_headers','http_release',
                'opus_start','opus_submit','opus_read','opus_status','opus_stop'}

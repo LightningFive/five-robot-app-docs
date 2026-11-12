@@ -17,6 +17,7 @@ import presentation
 
 MAGIC = b"XAPP"
 FORMAT_VERSION = 1
+BUILD_API = (2, 17)
 HEADER_SIZE = 256
 HEADER = struct.Struct("<4sHHIIHHIIIIIIIHH40s48s16s32s64sI")
 MAX_PACKAGE = 8 * 1024 * 1024
@@ -62,6 +63,15 @@ def integer_in(value: object, minimum: int, maximum: int, field: str) -> int:
     if number < minimum or number > maximum:
         raise ValueError(f"{field} must be in {minimum}..{maximum}")
     return number
+
+
+def build_api(manifest: dict) -> tuple[int, int]:
+    major, minor = BUILD_API
+    try:
+        return (integer_in(manifest.get("api_major", major), major, major, "api_major"),
+                integer_in(manifest.get("api_minor", minor), minor, minor, "api_minor"))
+    except ValueError as error:
+        raise ValueError(f"New packages require API {major}.{minor}: {error}") from error
 
 
 def verify_resources(blob: bytes) -> dict | None:
@@ -187,6 +197,7 @@ def verify_bytes(data: bytes) -> dict:
 
 def command_pack(args: argparse.Namespace) -> None:
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    api_major, api_minor = build_api(manifest)
     app_id = manifest["id"]
     if not valid_id(app_id):
         raise ValueError("id must contain only lowercase ASCII, digits, '-' or '_'")
@@ -201,8 +212,6 @@ def command_pack(args: argparse.Namespace) -> None:
     total_size = HEADER_SIZE + len(payload)
     if total_size > MAX_PACKAGE:
         raise ValueError("package exceeds the 8 MiB limit")
-    api_major = integer_in(manifest.get("api_major", 2), 2, 2, "api_major")
-    api_minor = integer_in(manifest.get("api_minor", 1), 1, 17, "api_minor")
     permissions = integer_in(manifest.get("permissions", 0), 0, 0xFFFFFFFF, "permissions")
     linear_memory = integer_in(manifest.get("linear_memory", 0), 0, 0, "linear_memory")
     stack = integer_in(manifest.get("stack", 4096), 4096, 8192, "stack")

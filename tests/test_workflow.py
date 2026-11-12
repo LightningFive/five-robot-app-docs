@@ -34,12 +34,12 @@ class WorkflowContracts(unittest.TestCase):
         self.assertEqual(len(prompt.splitlines()), 1)
         self.assertEqual(prompt.count('。'), 1)
         for required in ('raw.githubusercontent.com', 'gitee.com', '.xapp',
-                         'api_major=2', 'api_minor=17', '无需兼容旧版', '【填写需求】'):
+                         '【填写需求】'):
             self.assertIn(required, prompt)
         self.assertIn('](docs/xapp-prompt.txt)', (ROOT/'README.md').read_text(encoding='utf-8'))
         workflow = (ROOT/'docs/ai-workflow.md').read_text(encoding='utf-8')
         self.assertIn('](xapp-prompt.txt)', workflow)
-        self.assertIn('`api_minor: 17`', workflow)
+        self.assertIn('模板和打包器统一生成 API 2.17', workflow)
         self.assertLess((ROOT/'docs/ai-workflow.md').stat().st_size, 4000)
         rules = (ROOT/'docs/ai-reference.md').read_text(encoding='utf-8')
         for group in ('BASE', 'ENV', 'APP', 'ABI', 'RUN', 'KEY', 'GFX', 'MEM', 'AUD', 'NET', 'IO', 'STATE', 'TEST', 'SHIP'):
@@ -88,6 +88,8 @@ class WorkflowContracts(unittest.TestCase):
         manifest = dict(template)
         result = blueprint(manifest, ['ui', 'audio'], ['audio_track'])
         self.assertEqual(result['permission_mask'], 515)
+        self.assertEqual(result['minimum_api'], '2.17')
+        self.assertEqual((manifest['api_major'], manifest['api_minor']), (2, 17))
         self.assertIn('exit', result['imports'])  # Business imports append to the working template.
         self.assertIn('audio_track', result['imports'])
         for imports, capabilities_, override, message in (

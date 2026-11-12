@@ -1,8 +1,8 @@
 # AI 开发 XApp：自动工作流
 
-API 2.17 固定标签为 `sdk-2026.11.11.1`。复用同版 SDK，或从 GitHub/Gitee 浅克隆一次。发行 ZIP 按配套清单校验。在 SDK 根目录运行，需要 Python 3.10+。[一句话提示词](xapp-prompt.txt)。
+API 2.17 固定标签为 `sdk-2026.11.12.1`。复用同版 SDK，或从 GitHub/Gitee 浅克隆一次。发行 ZIP 按配套清单校验。在 SDK 根目录运行，需要 Python 3.10+。[一句话提示词](xapp-prompt.txt)。
 
-新 XApp 一律以 API 2.17 为最低版本。创建模板后在 `app.json` 显式设置 `api_major: 2`、`api_minor: 17`，使用一次 JSON `run` 时在 `manifest` 指定这两个字段。构建后核对最终 `.xapp` 包头为 2.17，无需为旧版实现回退。安装要求支持 API 2.17 的固件，例如 2.0.36。
+本版 SDK 的模板和打包器统一生成 API 2.17 的 XApp。`app.json` 中的 API 字段可省略，显式填入其他版本会被拒绝。安装要求支持 API 2.17 的固件，例如 2.0.36。旧 SDK 见[历史归档](sdk-archive.md)。
 
 ## 常规只做两步
 
@@ -14,7 +14,7 @@ python tools/workflow.py prepare --app work/my-app --id my-app --name "My App" -
 
 直接使用响应的 `context_text` 与 `editable_files`，不重复读文件。工具提供相关规则、真实 API 声明与结构；不全读历史或未用能力。自定义中文名缺字时自动准备锁定的公开字体与隔离依赖。只补业务、UI、资源生成和测试，沿用模板的启动松手、退出、首屏与清理。能力：ui/gfx/audio/http/net/ble/opus/stream/tracker/signal/datagram/crypto/gateway/storage/device。
 
-首次写全业务、资源生成器和最坏分支测试，不拆成计划、骨架、补资源等多轮。JSON 请求的 `imports` 追加实际业务接口，工具核对接口和权限要求，并验证它们满足指定的 API 版本。
+首次写全业务、资源生成器和最坏分支测试，不拆成计划、骨架、补资源等多轮。JSON 请求的 `imports` 追加实际业务接口，工具核对接口和权限要求。
 
 2. 编写完成后，一次交付：
 
@@ -34,7 +34,7 @@ python tools/workflow.py build --app work/my-app
 - 中文 UI 优先 HarmonyOS Sans SC；禁止 Noto Sans SC 及其别名，不得缺字时静默回退。具体字体规则由 context 的 GFX-10 提供。
 - 同时计算 WASM、UI、音频、Wi-Fi/TLS 的峰值和连续块；Flash 不是 RAM。不开关证书验证来掩盖联网问题，不抢系统声音。
 - 内存不足时清理已取得的资源，保留左键返回。按[内存配置](memory-profile.md)验证最重负载和失败恢复。
-- Wi-Fi 与 BLE 共存选 `ble,http` 或 `ble,net`，显式声明 `api_minor: 17`。见[无线共存指南](wifi-ble-coexist.md)。
+- Wi-Fi 与 BLE 共存选 `ble,http` 或 `ble,net`。见[无线共存指南](wifi-ble-coexist.md)。
 - WSS、HTTP/WS 自定义头和 Opus 见 [API 2.17 合同](api-2.17.md)。API 2.17 应用需显式启动 Wi-Fi。AMBE 默认关闭，APP HTTP 服务器未提供。
 - `stream` 的 PCM 导入最低 API 2.7 仍保留：16 kHz 采集／播放不变；8 kHz 仅 API 2.16 播放可用，不能按导入名的最低版本放行旧固件。按真实输入速率配置，不为原生 8 kHz 源额外升采样。详见 context 的 IO-08。
 - 遵守用户的视觉和功能需求；按最坏分支编写有意义的业务测试，不能只改模板名称就宣称完成。

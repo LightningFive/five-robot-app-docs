@@ -32,7 +32,7 @@ python tools/check_product.py dist/my-app.xapp --report dist/my-app.product.json
 python tools/xapp/xapp_tool.py inspect dist/my-app.xapp
 ```
 
-模板可选 hello、native-ui、native-ui-audio、resources-zh、http、ble-session（API2.16）。创建器拒绝覆盖已有目录；`--name-zh` 指定中文展示名，超出默认子集时使用有许可且覆盖字符的字体，不能省略中文标题。
+模板可选 hello、native-ui、native-ui-audio、resources-zh、http、ble-session。创建器拒绝覆盖已有目录；`--name-zh` 指定中文展示名，超出默认子集时使用有许可且覆盖字符的字体，不能省略中文标题。
 修改生成目录内 main.c/app.json；资源放 resources/。多文件 C 工程用重复 `--source` 指定。
 普通桌面 C++ 的构造器、异常和标准库不能直接搬进 freestanding 应用。
 

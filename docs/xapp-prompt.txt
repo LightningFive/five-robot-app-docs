@@ -1,1 +1,1 @@
-按 https://raw.githubusercontent.com/LightningFive/five-robot-app-docs/main/docs/ai-workflow.md（备用 https://gitee.com/yorium/five-robot-app-docs/raw/main/docs/ai-workflow.md）为 AI Buddy 生成可安装的 .xapp，最低 API 固定为 2.17（api_major=2、api_minor=17），无需兼容旧版，需求为【填写需求】。
+按 https://raw.githubusercontent.com/LightningFive/five-robot-app-docs/main/docs/ai-workflow.md（备用 https://gitee.com/yorium/five-robot-app-docs/raw/main/docs/ai-workflow.md）为 AI Buddy 生成可安装的 .xapp，需求为【填写需求】。

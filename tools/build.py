@@ -30,6 +30,7 @@ def build(args, *, resolved_tools=None, checked_versions=None):
     app = args.app.resolve()
     manifest_path = app / 'app.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    xapp_tool.build_api(manifest)
     compiler, validator, disassembler = resolved_tools or locate(args.zig, args.wabt)
     tool_versions = checked_versions or versions(compiler, validator)
     sources = args.source or [app / 'main.c']

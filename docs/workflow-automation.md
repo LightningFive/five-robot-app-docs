@@ -1,6 +1,6 @@
 # 自动化接口与维护说明
 
-SDK 2026.10.28.1。可用性以官方索引与配套固件为准。用户的一句话及 `docs/ai-workflow.md` 入口保持不变。
+当前 XApp SDK 以 API 2.17 为构建目标。可用性以官方索引与配套固件为准。用户的一句话及 `docs/ai-workflow.md` 入口保持不变。
 常规 AI 只读[短入口](ai-workflow.md)、工具生成的 context 和目标模板源码。
 完整规则移至 [ai-reference.md](ai-reference.md)，保留稳定编号，不再全量注入每个任务。
 
@@ -14,7 +14,7 @@ python tools/workflow.py build --app work/demo
 
 `prepare` 自动复制模板、准备需要的新中文名资产并生成能力上下文。默认模板不下载字体依赖；
 名称超出随包小字库时才调用锁定的 HarmonyOS Sans SC 与隔离依赖缓存，禁止 Noto Sans SC 回退。字体文件保持原字节，渲染字形缓存入包。禁止覆盖既有目录，失败不会留下半个 APP。
-生成前检查身份、名称、内存/调度配置和实际 API；JSON 请求可声明业务 imports，自动推导权限与最低 API。
+生成前检查身份、名称、内存/调度配置和实际 API；JSON 请求可声明业务 imports，自动推导权限，构建目标固定为 API 2.17。
 这些检查在字体或工具下载之前完成；业务代码保留模板已验证的首屏、松手、按键和释放路径，降低首轮失败概率。
 `build` 自动查找工具，缺项才有界调用 bootstrap；支持原有显式路径/环境变量和共享缓存。
 `--offline` 禁止自动准备阶段出网。开发机不修改全局 Python；安装器、串口、固件不参与。
@@ -58,7 +58,7 @@ python tools/workflow.py run --request request.json --app work/demo
 此段是接口示意，两个中文占位字符串不是可构建的 C。文本文件按 UTF-8 写入，二进制文件
 可以使用 `{"base64":"..."}`。所有路径限定于当前 APP；拒绝目录穿越、符号链接和公共 SDK 头文件替身。
 `imports` 是业务用到的真实导入名，追加到模板的必需接口；不要求加入未使用的 random。
-工具从固定 api.json 推导权限/API；显式 permissions 或 api_minor 不够时立即报错，不越过开发者限制。
+工具从固定 api.json 推导权限；显式 permissions 不足或 API 版本并非 2.17 时立即报错。
 若完整替换模板实现，按真实代码设置 manifest.required_imports；最终 WASM 仍须独立通过完整 ABI/产品检查。
 既有 APP 用 `build`，不重复提交 `run` 覆盖用户源码。
 请求也可用 `--request -` 从标准输入提交，不必额外写请求文件。`prepare --inline-context` 直接返回相关契约与模板源码，减少一次文件读取往返。
