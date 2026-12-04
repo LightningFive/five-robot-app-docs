@@ -13,6 +13,7 @@
 #include "x622_signal.h"
 #include "x622_tracker.h"
 #include "x622_http_ex.h"
+#include "x622_http_session.h"
 #include "x622_ble_gatt.h"
 #include "x622_ble_session.h"
 #include "x622_ble_beacon.h"
@@ -23,13 +24,14 @@
 #include "x622_ambe.h"
 #include "x622_crypto.h"
 #include "x622_gateway.h"
+#include "x622_hotspot.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #define X622_XAPP_API_MAJOR 2
-#define X622_XAPP_API_MINOR 17
+#define X622_XAPP_API_MINOR 19
 
 #define X622_OK 0
 #define X622_ERR_INVALID_ARGUMENT (-1)
@@ -46,6 +48,7 @@ extern "C" {
 #define X622_ERR_VERSION_MISMATCH (-12)
 #define X622_ERR_CORRUPT (-13)
 #define X622_ERR_BUFFER_TOO_SMALL (-14)
+#define X622_ERR_STORAGE_FULL (-15) // Persistent storage ran out of blocks.
 
 #define X622_PERMISSION_INPUT (UINT32_C(1) << 0)
 #define X622_PERMISSION_DISPLAY_FOREGROUND (UINT32_C(1) << 1)
@@ -54,12 +57,14 @@ extern "C" {
 #define X622_PERMISSION_BACKLIGHT (UINT32_C(1) << 4)
 #define X622_PERMISSION_WIFI_CONNECT (UINT32_C(1) << 5)
 #define X622_PERMISSION_NETWORK_HTTP (UINT32_C(1) << 6)
+#define X622_PERMISSION_BLE_SCAN (UINT32_C(1) << 7)
 #define X622_PERMISSION_BLE_ADVERTISE (UINT32_C(1) << 8)
 #define X622_PERMISSION_AUDIO_PLAYBACK (UINT32_C(1) << 9)
 #define X622_PERMISSION_AUDIO_CAPTURE (UINT32_C(1) << 10)
 #define X622_PERMISSION_POWER_CONTROL (UINT32_C(1) << 11)
 #define X622_PERMISSION_SERIAL (UINT32_C(1) << 12)
 #define X622_PERMISSION_ESPNOW (UINT32_C(1) << 13)
+#define X622_PERMISSION_WIFI_HOTSPOT (UINT32_C(1) << 14)
 
 #define X622_INPUT_UP 1u
 #define X622_INPUT_DOWN 2u
@@ -76,7 +81,9 @@ extern "C" {
 #define X622_IMPORT(name) __attribute__((import_module("x622"), import_name(name)))
 #define X622_EXPORT(name) __attribute__((export_name(name)))
 #else
+#ifndef X622_IMPORT
 #define X622_IMPORT(name)
+#endif
 #define X622_EXPORT(name)
 #endif
 
@@ -127,9 +134,20 @@ X622_IMPORT("storage_erase") int32_t x622_storage_erase(const char* key, uint32_
 // Write is capped at 2 MiB per file, and each I/O call at 4096 bytes.
 // close(1) atomically replaces the old file after a successful write;
 // close(0), an APP exit or a failed write discards staging and keeps the old
-// file. Read close ignores commit. Requires STORAGE_PRIVATE.
+// file. STORAGE_FULL means the filesystem ran out of blocks (including at
+// commit); NO_MEMORY is RAM exhaustion and QUOTA_EXCEEDED is the file limit.
+// Read close ignores commit. Requires STORAGE_PRIVATE.
 #define X622_FILE_READ 0u
 #define X622_FILE_WRITE 1u
+/* Optional runtime extension. One app-owned, named temporary stream (4 KiB).
+ * CLEAR releases it without opening a file. APPEND commits a write on close(1);
+ * close(0) during an append discards the stream. READ rewinds, RESUME continues
+ * the previous read position. Regular files can open between closed accesses.
+ * Older firmware returns X622_ERR_INVALID_ARGUMENT for these modes. */
+#define X622_FILE_TEMP_CLEAR  2u
+#define X622_FILE_TEMP_APPEND 3u
+#define X622_FILE_TEMP_READ   4u
+#define X622_FILE_TEMP_RESUME 5u
 X622_IMPORT("file_open") int32_t x622_file_open(const char* key, uint32_t key_bytes, uint32_t mode);
 X622_IMPORT("file_read") int32_t x622_file_read(void* output, uint32_t bytes);
 X622_IMPORT("file_write") int32_t x622_file_write(const void* input, uint32_t bytes);
@@ -194,6 +212,28 @@ X622_IMPORT("gfx_resource") int32_t x622_gfx_resource(
     const char* path, uint32_t path_bytes,
     const x622_gfx_command_t* commands, uint32_t command_bytes,
     int32_t dirty_x, int32_t dirty_y, int32_t dirty_w, int32_t dirty_h);
+#include "x622_gfx_layer.h"
+// Optional native A4 compositor on API 2.17 hosts. Only an exact result of
+// one enables it; an older renderer safely rejects the one-byte probe.
+static inline int32_t x622_gfx_layer_supported(const char* background,uint32_t path_bytes){
+    const uint8_t probe=X622_LAYER_TAG;
+    return x622_gfx_resource(background,path_bytes,(const x622_gfx_command_t*)(const void*)&probe,
+                             1,-1,-1,0,0)==1;
+}
+static inline int32_t x622_gfx_resource_layer(const char* background,uint32_t path_bytes,
+    const x622_gfx_layer_t* packet,uint32_t packet_bytes,int x,int y,int w,int h){
+    if(x<0||x>=240)return -1;
+    return x622_gfx_resource(background,path_bytes,(const x622_gfx_command_t*)(const void*)packet,
+                             packet_bytes,-(x+1),y,w,h);
+}
+// Optional foreground panel scroll, using the existing gfx_resource import.
+// rows=0 probes (exactly 1 means supported). +/-1..80 moves pixels up/down
+// and fills exposed rows with RGB565. A successful move returns zero.
+static inline int32_t x622_gfx_scroll(const char* path, uint32_t path_bytes, int rows, uint16_t fill) {
+    const uint8_t packet[3]={X622_PANEL_SCROLL,(uint8_t)fill,(uint8_t)(fill>>8)};
+    return x622_gfx_resource(path,path_bytes,(const x622_gfx_command_t*)(const void*)packet,
+                             sizeof(packet),-1,rows,0,0);
+}
 // Direct RGB565 block transfer for APP-owned rasterized assets/fonts. The
 // host clips and stripes the transfer to the panel's DMA limit.
 X622_IMPORT("gfx_blit") int32_t x622_gfx_blit(
@@ -283,7 +323,15 @@ X622_IMPORT("power_off") int32_t x622_power_off(void);
 // Native HTTP/MP3 playback. The service owns decoding and I2S timing while the
 // APP remains responsible for station selection and UI state.
 X622_IMPORT("media_play") int32_t x622_media_play(const char* url, uint32_t bytes);
+// Optional API 2.17. Release idle MP3 buffers before HTTPS work with 0.
+// 1 reserves the live-stream decoder. 2 is finite-track playback (requires
+// STORAGE_PRIVATE): a known-length audio response up to 8 MiB is temporarily
+// buffered in available app storage, then TLS is released before decoding.
+// Stop, EOF and exit discard the temporary file. Active streams reject changes.
+X622_IMPORT("media_reserve") int32_t x622_media_reserve(int32_t enabled);
 X622_IMPORT("media_stop") int32_t x622_media_stop(void);
+// The last request takes effect on the next media frame. See pcm_volume for
+// firmware differences in the scope of playback volume.
 X622_IMPORT("media_volume") int32_t x622_media_volume(int32_t percent);
 // Writes {state, sample_rate_hz, reconnect_count}. Returns 12 on success.
 X622_IMPORT("media_status") int32_t x622_media_status(int32_t* values, uint32_t bytes);
@@ -292,13 +340,15 @@ X622_IMPORT("media_levels") int32_t x622_media_levels(uint8_t* values, uint32_t 
 
 // API 2.3: asynchronous, bounded local package playback; no Wi-Fi needed.
 // Format 1 = signed PCM16LE mono, 2 = [u16le length, Opus packet] stream.
-// Rate currently 16000 Hz; Opus packets <=1500 B and <=60 ms. New play replaces
-// the previous clip. An extent is confined to the named package resource.
+// Rate 16000 Hz, or 48000 Hz from API 2.18. Opus packets contain at most
+// 1500 bytes and 960 decoded samples (60 ms or 20 ms respectively).
+// A new play replaces the previous clip within the named package resource.
 #define X622_AUDIO_PCM16LE 1u
 #define X622_AUDIO_OPUS_PACKETS 2u
 X622_IMPORT("audio_resource") int32_t x622_audio_resource(const char* path, uint32_t path_bytes,
     uint32_t offset, uint32_t bytes, uint32_t format, uint32_t sample_rate);
 X622_IMPORT("audio_stop") int32_t x622_audio_stop(void);
+// Set playback volume, 0..100. See pcm_volume for firmware differences.
 X622_IMPORT("audio_volume") int32_t x622_audio_volume(int32_t percent);
 // {state (0 idle, 1 queued, 2 playing, 3 failed), native_error, samples, rate}.
 X622_IMPORT("audio_status") int32_t x622_audio_status(int32_t* values, uint32_t bytes);
@@ -328,8 +378,11 @@ X622_IMPORT("pcm_status") int32_t x622_pcm_status(x622_audio_stream_status_t*, u
 // Four queued frames; playback underrun outputs silence, never repeats a frame.
 X622_IMPORT("pcm_read") int32_t x622_pcm_read(void*, uint32_t);
 X622_IMPORT("pcm_write") int32_t x622_pcm_write(const void*, uint32_t);
-// API 2.13: -1 reads the shared system volume; 0..100 sets it, including
-// during active PCM playback. Requires AUDIO_PLAYBACK.
+// Available since API 2.13. Requires AUDIO_PLAYBACK. -1 reads the current
+// volume and 0..100 sets it. Firmware with per-APP volume inherits the desktop
+// setting at launch and restores it on exit. Older firmware, including 2.0.36
+// (API 2.17), changes the desktop setting. The API minor identifies import
+// availability only.
 X622_IMPORT("pcm_volume") int32_t x622_pcm_volume(int32_t percent);
 // Hardware-independent DSP. At most 32768 sample*lag pairs per lifecycle call;
 // exceeding the shared budget returns -10. No allocation or retained pointers.
@@ -426,6 +479,14 @@ X622_IMPORT("http_poll_ex") int32_t x622_http_poll_ex(void*,uint32_t);
 X622_IMPORT("wifi_gateway_start") int32_t x622_wifi_gateway_start(const x622_gateway_config_t*,uint32_t);
 X622_IMPORT("wifi_gateway_status") int32_t x622_wifi_gateway_status(x622_gateway_status_t*,uint32_t);
 X622_IMPORT("wifi_gateway_stop") int32_t x622_wifi_gateway_stop(void);
+// API 2.19. WIFI_HOTSPOT starts a local WPA2 AP with its own DHCP and HTTP
+// service. See x622_hotspot.h for page, message and reply limits.
+X622_IMPORT("hotspot_start") int32_t x622_hotspot_start(const char* page_path, uint32_t path_bytes,
+                                                        x622_hotspot_info_t* info, uint32_t info_bytes);
+X622_IMPORT("hotspot_receive") int32_t x622_hotspot_receive(void* request, uint32_t capacity);
+X622_IMPORT("hotspot_reply") int32_t x622_hotspot_reply(uint32_t id, uint32_t status,
+                                                       const void* body, uint32_t bytes);
+X622_IMPORT("hotspot_stop") int32_t x622_hotspot_stop(void);
 // Record GATT: BLE_ADVERTISE, same exclusive radio lease; ble_stop/status apply.
 X622_IMPORT("ble_gatt_start") int32_t x622_ble_gatt_start(const x622_ble_gatt_profile_t*,uint32_t);
 X622_IMPORT("ble_gatt_read") int32_t x622_ble_gatt_read(void*,uint32_t);
@@ -436,6 +497,11 @@ X622_IMPORT("ble_gatt_value") int32_t x622_ble_gatt_value(const void*,uint32_t);
 // sealed_bytes+128. Failures also consume budget; no output/input aliasing.
 X622_IMPORT("crypto_sha256") int32_t x622_crypto_sha256(const void*,uint32_t,void*,uint32_t);
 X622_IMPORT("crypto_random") int32_t x622_crypto_random(void*,uint32_t);
+/* API 2.17 extension. Input is the calling APP's private scalar (32 bytes)
+ * for the SEC1 uncompressed public key (65 bytes), or scalar + peer point
+ * (97 bytes) for a raw ECDH secret (32 bytes). All buffers must be disjoint.
+ * The host validates the curve point and retains neither key nor secret. */
+X622_IMPORT("crypto_p256") int32_t x622_crypto_p256(const void*,uint32_t,void*,uint32_t);
 X622_IMPORT("crypto_gcm_open") int32_t x622_crypto_gcm_open(const x622_crypto_gcm_t*,uint32_t,
     const void*,uint32_t,void*,uint32_t);
 // Active APP uses native USB Serial/JTAG CDC, never the K2/K3 UART0 pins.

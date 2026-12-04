@@ -25,6 +25,15 @@ typedef struct {
     uint8_t reserved[2];
 } x622_datagram_packet_t;
 
+// Optional identity-only status query. An older runtime returns
+// BUFFER_TOO_SMALL. The regular 48-byte session status is unchanged.
+#define X622_DATAGRAM_LOCAL_INFO_V1 0x3143414du
+typedef struct {
+    uint32_t query;
+    uint8_t station_mac[6];
+    uint8_t reserved[2];
+} x622_datagram_local_info_t;
+
 typedef struct {
     uint32_t active;
     uint32_t queued;

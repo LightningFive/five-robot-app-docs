@@ -60,6 +60,8 @@ typedef struct {
  * CHUNK_START/END mark a wire frame's boundaries; FIN is that frame's wire FIN.
  * CONTINUATION opcode stays visible; message_id is stable across continuations.
  * 16KiB max aggregate message is streamed in chunks, never assembled in native RAM.
+ * On a normal peer Close (1000/1001), queued complete messages remain readable
+ * for up to timeout_ms. Status stays OPEN while draining; new sends fail.
  * Ping/Pong handled by worker; status exposes pong time and close code. Partial
  * messages on disconnect/close are discarded and cannot join a later generation.
  */

@@ -4,6 +4,7 @@
 
 | SDK | API | 冻结源码 |
 |---|---|---|
+| 2026.11.12.1 | 2.17 | [GitHub](https://github.com/LightningFive/five-robot-app-docs/tree/sdk-2026.11.12.1) · [Gitee](https://gitee.com/yorium/five-robot-app-docs/tree/sdk-2026.11.12.1) |
 | 2026.11.11.1 | 2.17 | [GitHub](https://github.com/LightningFive/five-robot-app-docs/tree/sdk-2026.11.11.1) · [Gitee](https://gitee.com/yorium/five-robot-app-docs/tree/sdk-2026.11.11.1) |
 | 2026.11.05.5 | 2.17 | [GitHub](https://github.com/LightningFive/five-robot-app-docs/tree/sdk-2026.11.05.5) · [Gitee](https://gitee.com/yorium/five-robot-app-docs/tree/sdk-2026.11.05.5) |
 | 2026.10.30.1 | 2.16 | [GitHub](https://github.com/LightningFive/five-robot-app-docs/tree/sdk-2026.10.30.1) · [Gitee](https://gitee.com/yorium/five-robot-app-docs/tree/sdk-2026.10.30.1) |

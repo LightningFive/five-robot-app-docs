@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X622 本地开关</title>
+<style>
+  body { font: 1rem system-ui, sans-serif; margin: 2rem auto; padding: 0 1.25rem; max-width: 26rem; background: #f4f7f8; color: #142d32; }
+  h1 { font-size: 1.5rem; }
+  p { min-height: 1.6em; }
+  button { min-height: 44px; padding: 0 .9rem; margin: .25rem; border: 1px solid #367578; border-radius: 6px; background: white; color: inherit; font: inherit; }
+  button:disabled { opacity: .5; }
+</style>
+<h1>X622 本地开关</h1>
+<p id="status" role="status">正在读取设备状态…</p>
+<button id="on" type="button">开启</button>
+<button id="off" type="button">关闭</button>
+<button id="refresh" type="button">刷新</button>
+<script>
+  const status = document.querySelector('#status');
+  const on = document.querySelector('#on');
+  const off = document.querySelector('#off');
+  const refresh = document.querySelector('#refresh');
+
+  async function readState(options) {
+    const response = await fetch('/api', { cache: 'no-store', ...options });
+    if (!response.ok) throw new Error('Device HTTP ' + response.status);
+    const data = new Uint8Array(await response.arrayBuffer());
+    if (data.length !== 1 || data[0] > 1) throw new Error('Invalid state');
+    return data[0] ? '已开启' : '已关闭';
+  }
+
+  async function sync(value) {
+    on.disabled = off.disabled = refresh.disabled = true;
+    const writing = value !== undefined;
+    try {
+      status.textContent = await readState(writing ? {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: Uint8Array.of(value),
+      } : undefined);
+    } catch {
+      try {
+        status.textContent = writing ? '已重新读取：' + await readState() : '无法读取设备，请刷新。';
+      } catch {
+        status.textContent = '请确认手机仍连接设备热点，再刷新。';
+      }
+    } finally {
+      on.disabled = off.disabled = refresh.disabled = false;
+    }
+  }
+  on.onclick = () => sync(1);
+  off.onclick = () => sync(0);
+  refresh.onclick = () => sync();
+  sync();
+</script>
+</html>

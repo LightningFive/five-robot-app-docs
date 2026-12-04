@@ -54,12 +54,22 @@ def build(config, base):
             char = chr(cp)
             left, top, right, bottom = font.getbbox(char, anchor='ls')
             w, h = right-left, bottom-top
-            if not 1 <= w <= 22 or not 1 <= h <= 22 or top < -18 or bottom > 4:
+            advance = round(font.getlength(char) * 16)
+            if not 1 <= advance <= 24 * 16 or not 1 <= w <= 24 or not 1 <= h <= 22 or top < -18 or bottom > 4:
                 raise ValueError('launcher font must fit native 20px / 22px line metrics')
             mask = Image.new('L', (w, h))
             ImageDraw.Draw(mask).text((-left, -top), char, font=font, fill=255, anchor='ls')
-            records += GLYPH.pack(cp, len(bitmap), round(font.getlength(char)*16), w, h, left, -bottom, 0)
-            pixels = [(int(a)*15+127)//255 for a in mask.getdata()]
+            mask = mask.point(lambda a: (a * 15 + 127) // 255)
+            # Pillow includes the advance in its bounds. XLPR stores ink and advance separately.
+            if w > 22:
+                ink = mask.getbbox()
+                if ink is None or ink[2] - ink[0] > 22:
+                    raise ValueError('launcher glyph ink exceeds 22 pixels')
+                mask = mask.crop((ink[0], 0, ink[2], h))
+                left += ink[0]
+                w = mask.width
+            records += GLYPH.pack(cp, len(bitmap), advance, w, h, left, -bottom, 0)
+            pixels = list(mask.getdata())
             if len(pixels) & 1:
                 pixels.append(0)
             bitmap += bytes(pixels[i] << 4 | pixels[i+1] for i in range(0, len(pixels), 2))

@@ -1,6 +1,6 @@
-# XApp API 查阅手册（2.1—2.17）
+# XApp API 查阅手册（2.1—2.19）
 
-当前 SDK 使用 API 2.17。新增能力及配套固件见 [API 2.17 合同](api-2.17.md)。新 APP 提供退出入口；本版 SDK 的包统一要求 API 2.17。下方版本记录表示各接口最初引入的版本。
+本版 SDK 统一构建 API 2.19 的应用。新应用须提供退出入口，下表列出各项能力的最低 API。具体变更及固件要求见 [API 2.19 更新说明](api-2.19.md)。
 本手册解释参数和行为，不取代 [C 声明](../sdk/xapp/x622_xapp.h)。
 完整结构定义还包括 [BLE](../sdk/xapp/x622_ble.h) 与 [HTTP](../sdk/xapp/x622_http.h)。
 
@@ -25,6 +25,8 @@
 | 2.15 | [原生缓存场景、动画、局部合成与帧耗时统计](api-extensions.md)，旧图形 ABI 不变 |
 | 2.16 | 版本化BLE会话、独立普通Beacon、有界IP UDP/三路ws://客户端、只读UTC、原生8kHz PCM播放（采集仍16kHz）；AMBE为默认关闭的实验接口，APP HTTP服务未提供 |
 | 2.17 | 普通 STA Wi-Fi 与 BLE 外设共存、WSS、受限 HTTP/WS 请求头、显式 HTTP 释放和双向 Opus |
+| 2.18 | 包内单声道 PCM16LE 和 Opus 播放扩展到 48 kHz |
+| 2.19 | 应用独立 WPA2 热点、DHCP、包内网页及本地 HTTP 数据交互 |
 
 实验AMBE见[x622_ambe.h](../sdk/xapp/x622_ambe.h)。`ambe_start/submit/read/status/stop`在显式实验固件中按需工作，
 普通固件返回NOT_SUPPORTED；需要1536音频权限。每次选编码或解码，8 kHz/160点，队列2帧，输入及结果均复制，
@@ -52,16 +54,16 @@
 | BACKLIGHT | 16 | 背光，另需 DISPLAY_FOREGROUND，因此组合为18 |
 | WIFI_CONNECT | 32 | Wi-Fi 与已保存网络 |
 | NETWORK_HTTP | 64 | HTTP，另需 WIFI_CONNECT，因此组合为96 |
-| BLE_ADVERTISE | 256 | 历史权限名：受限 GATT/HID 外设，不含独立 Beacon、自定义广播数据或 Central 扫描 |
+| BLE_SCAN | 128 | BLE Central 扫描，与 BLE_ADVERTISE 配合使用 |
+| BLE_ADVERTISE | 256 | GATT/HID 外设、受限 Beacon 和 BLE 会话 |
 | AUDIO_PLAYBACK | 512 | 网络/本地音频；`media_play` 另需 Wi-Fi+HTTP，总计608 |
 | AUDIO_CAPTURE | 1024 | 2.7麦克风PCM采集；声明不等于自动启动采音 |
 | POWER_CONTROL | 2048 | 请求系统正常关机 |
 | SERIAL | 4096 | 2.3 应用业务串口；物理通道以目标固件与头文件为准 |
 | ESPNOW | 8192 | 2.6明文ESP-NOW数据报，与普通Wi-Fi/BLE/安装器互斥 |
+| WIFI_HOTSPOT | 16384 | 2.19 独立热点与包内网页，可单独申请 |
 
-未定义的位不可使用。权限通过不保证资源申请成功。只要声明 Wi-Fi且不声明BLE/ESP-NOW，
-当前运行时会在实例化后、`xapp_init`前启动共享Wi-Fi；有已保存凭据时会尝试连接。
-多种无线权限同时声明时不预启Wi-Fi，APP自行选择；运行时不允许同时占有。
+未定义的位不可使用。声明权限后，应用仍须检查服务申请结果。API 2.17 及以上的包需要显式调用 `x622_wifi_start()`，等连接成功后再联网。STA Wi-Fi 与 BLE 外设可按[共存契约](wifi-ble-coexist.md)同时运行。独立热点需独占无线资源。
 ESP-NOW五个导入、8/272/48 B结构、250 B包/16包队列/48KiB线性内存上限，
 见[API2.6](api-extensions.md)。它不需要WIFI_CONNECT，不提供互联网或认证/加密。
 原始音频的六个导入及`signal_ncf`见[API2.7](api-extensions.md)。输入/输出不能同时使用；
@@ -123,7 +125,7 @@ input_state新增bit3表示K2；x622_exit()无需权限，正常回调返回后�
 | `x622_resource_read(path,len,offset,out,capacity)` | 返回实际读取长度；EOF为0，越界/缺失为负错误 |
 
 NVS key为1—15字节ASCII；APP总存储配额尚未完善，不能以单项8KiB推断可无限写入。
-卸载包目前不自动删除私有NVS。资源路径1—255 UTF-8字节，禁止越界或任意文件访问。
+卸载会清理应用私有 NVS，并尝试清理私有文件。同 ID 更新先卸载旧版，升级前请导出需要保留的数据。资源路径长度为 1—255 个 UTF-8 字节，只能读取当前包内资源。
 
 ## 5. 图形
 
@@ -134,6 +136,7 @@ NVS key为1—15字节ASCII；APP总存储配额尚未完善，不能以单项8K
 - `x622_gfx_resource(path,path_bytes,commands,command_bytes,x,y,w,h)`：2.4，
   相同指令覆盖在包内240×240 RGB565LE背景上，资源必须恰好115,200 B；无需全屏RAM。
   仅显示背景可传一条零指令；CLEAR会覆盖背景。细节见[2.4](api-extensions.md)。
+  原生 A4 及滚屏作为可选数据扩展，通过同一入口探测和提交。[图层数据声明](../sdk/xapp/x622_gfx_layer.h)
 - `x622_gfx_blit(x,y,w,h,rgb565,bytes)`：必须 `bytes=w*h*2`，像素指针2字节对齐，成功0。
   使用小条带，不申请全屏数组。
 - 三个入口的脏矩形/目标矩形都必须正尺寸且完全在屏幕内；图元在脏区内裁剪，
@@ -160,6 +163,8 @@ TEXT最多23个ASCII字符。中文走包内字形+局部blit，见[字体规则
 
 ## 6. Wi-Fi
 
+设备启用系统 Wi-Fi 开关后，应用可以申请与路由器连接，或独立开启应用热点。热点需先释放应用占用的 STA、BLE、ESP-NOW 等无线会话。[独立热点契约](api-2.19.md#219-独立-wi-fi-热点)
+
 | 函数 | 返回/行为 |
 |---|---|
 | `x622_wifi_start()` | 申请共享服务，成功0；不是联网完成 |
@@ -167,7 +172,7 @@ TEXT最多23个ASCII字符。中文走包内字形+局部blit，见[字体规则
 | `x622_wifi_scan(networks,bytes)` | 同步全信道扫描，成功返回记录数，最多16条，可能耗时数秒 |
 | `x622_wifi_connect(ssid,n,password,m)` | 提交连接/保存共享凭据；结果用status轮询 |
 | `x622_wifi_saved_count()` | 返回保存网络数量 |
-| `x622_wifi_saved_get(index,out,capacity)` | 成功0；复制NUL结尾SSID，不返回密码；建议33 B缓冲 |
+| `x622_wifi_saved_get(index,out,capacity)` | 成功返回 SSID 字节数，不含 NUL；建议 33 B 缓冲 |
 | `x622_wifi_saved_set_default(index)` | 选择默认网络，成功0 |
 | `x622_wifi_saved_remove(index)` | 删除保存项，成功0；删除后重新枚举索引 |
 | `x622_wifi_stop()` | 2.3；归还本APP租约；媒体未停止时返回BUSY |
@@ -189,6 +194,7 @@ state：0关闭、1启动中、2需APP选网/输密码、3连接中、4已连接
 同步GET可能因按键待处理而返回BUSY；仅用于小型JSON等控制面，不用于流音频。
 异步请求要求已联网，不会替APP选择网络。GET/POST、Bearer、响应头、HTTPS和私网
 限制见[2.3详细说明](api-extensions.md)。检查transport_error与HTTP状态之后再解析正文。
+支持会话描述符的固件可捕获一个指定名称的 Cookie，供后续同源 HTTPS 请求使用，并支持分窗口读取响应。[HTTPS 会话](../sdk/xapp/x622_http_session.h)
 
 ## 8. 网络媒体与本地音频
 
@@ -199,7 +205,7 @@ state：0关闭、1启动中、2需APP选网/输密码、3连接中、4已连接
 | `x622_media_volume(percent)` | 0—100，合并目标值后在音频线程应用 |
 | `x622_media_status(out,bytes)` | 至少12 B；成功12，`{state, sample_rate_hz, reconnect_count}` |
 | `x622_media_levels(out,bytes)` | 返回复制数量，最多18路归一化电平，不等于精确FFT频谱 |
-| `x622_audio_resource(path,len,offset,bytes,format,rate)` | 2.3包内音频，范围校验后排队，新片段替换旧片段 |
+| `x622_audio_resource(path,len,offset,bytes,format,rate)` | 2.3 包内单声道音频，范围校验后排队，新片段替换旧片段。48 kHz 扩展要求 API 2.18 |
 | `x622_audio_stop()` | 2.3异步请求停止 |
 | `x622_audio_volume(percent)` | 2.3，0—100 |
 | `x622_audio_status(out,bytes)` | 2.3，成功16；`{state,native_error,samples,rate}` |
@@ -208,7 +214,7 @@ state：0关闭、1启动中、2需APP选网/输密码、3连接中、4已连接
 
 media state：0停止、1等待网络、2连接、3缓冲、4播放、5重连、6错误。
 audio state：0空闲、1排队、2播放、3失败。
-本地只支持16kHz单声道PCM16LE或带u16le包长的Opus包流；不是任意WAV/MP3/Ogg。
+单片段播放器接受 16 kHz 或 48 kHz 单声道 PCM16LE，或以 u16le 长度为前缀的 Opus 包流。[包内音频契约](api-2.19.md#218-包内音频支持-48-khz)
 网络、单片段、混音三种播放路径互斥；保留系统codec不代表每个格式都已经暴露API。
 开销/格式详见[2.3说明](api-extensions.md)、[2.4混音与生命周期](api-extensions.md)。
 `audio_status`只查询旧的单片段播放器；混音必须查询`audio_mix_status`。
@@ -238,9 +244,9 @@ RECORDS 的 definition 通过字节复制装入128 B的 `x622_ble_gatt_values_t`
 | `x622_serial_read(out,capacity)` | 非阻塞，单次1—768 B，返回读取数 |
 | `x622_serial_write(data,bytes)` | 单次1—768 B，有界同步写，返回写入数，需处理短写 |
 
-BLE参数、队列、认证和绑定隔离见[2.3说明](api-extensions.md)。当前不是BLE Central接口。
+BLE 参数、队列、认证和绑定隔离见[扩展导航](api-extensions.md)。需要作为 Central 发起连接时，使用新版 `ble_open` 的 Central 角色与描述符，申请 BLE_SCAN 和 BLE_ADVERTISE。[BLE Central 契约](../sdk/xapp/x622_ble_session.h)
 `ble_send` 和 `ble_sequence` 只在连接后发送数据/报告，不能用于提交广播数据。
-独立普通Beacon仅在2.16本地开发契约中提供；已发布旧版能力及测试边界见[BLE 状态](ble-capabilities.md)。
+独立普通 Beacon 以 [Beacon 头文件](../sdk/xapp/x622_ble_beacon.h) 为准。历史板型和验收记录见 [BLE 状态](ble-capabilities.md)。
 当前主头文件声明 APP 业务串口使用原生 USB Serial/JTAG CDC，不使用 K2/K3 引脚。
 APP 没有修改引脚或波特率的 API；安装器传输协议是独立流程，不可把它的串口设置用于推断 APP 通道。
 
@@ -262,9 +268,9 @@ APP 没有修改引脚或波特率的 API；安装器传输协议是独立流程
 | -12 | VERSION_MISMATCH |
 | -13 | CORRUPT |
 | -14 | BUFFER_TOO_SMALL |
+| -15 | STORAGE_FULL |
 
 少数状态结构的`native_error`/`transport_error`保留底层诊断码；与API的负返回值、
 串口安装协议中的`esp_err_t`是不同字段，不能混用。
 
-当前没有向XApp开放任意GPIO/任务、BLE Central、日期时钟、
-固件OTA或系统LVGL对象。需要新能力先做通用API设计和资源审查，不通过私有符号绕过。
+任意 GPIO、系统任务、固件 OTA、系统 LVGL 对象都由设备系统管理。应用可通过 `x622_clock_utc()` 读取有效 UTC 时间。[UTC 接口](../sdk/xapp/x622_clock.h)

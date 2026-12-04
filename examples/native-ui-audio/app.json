@@ -3,7 +3,7 @@
   "name": "Native UI Audio",
   "version": "1.1.0",
   "api_major": 2,
-  "api_minor": 17,
+  "api_minor": 19,
   "permissions": 515,
   "linear_memory": 0,
   "stack": 4096,

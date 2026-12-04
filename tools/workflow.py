@@ -172,8 +172,9 @@ def blueprint(manifest, selected, requested=None, explicit=None):
     for name in imports:
         permissions |= functions[name]['permission_mask']
     allowed = 3
-    masks = {'storage':4, 'audio':512, 'http':96, 'ble':256, 'stream':1536,
-             'tracker':512, 'signal':1024, 'datagram':8192, 'gateway':32, 'device':6168}
+    masks = {'storage':4, 'audio':512, 'http':96, 'net':96, 'ble':384, 'stream':1536,
+             'tracker':512, 'signal':1024, 'datagram':8192, 'gateway':32, 'hotspot':16384,
+             'device':6168}
     for name in selected:
         allowed |= masks.get(name, 0)
     for name in imports:

@@ -6,8 +6,8 @@ Independent native firmware (.bin / ESP-IDF): read docs/native-firmware-ai.md fi
 It routes to ten on-demand topics (docs/native/index.json): hardware, power-input, build, display-ui, audio, network-storage, performance, images-recovery, troubleshooting, provenance.
 Read hardware/power-input/build once, then only relevant topics. Local: python tools/native_context.py --topics display-ui,audio. The reader has no network/model/device calls; hashes pin one documentation set. This is a source-backed contract, not an accepted standalone BSP. Do not run the XApp workflow for a native task. XApp native-ui templates remain XApps.
 
-SDK 2026.11.12.1 (Git tag sdk-2026.11.12.1) builds API 2.17 packages, format 1. Historical SDK releases: docs/sdk-archive.md.
-Install newly built XApps on firmware supporting API 2.17.
+SDK 2026.12.04.1 (Git tag sdk-2026.12.04.1) builds API 2.19 packages in format 1. Historical SDK releases: docs/sdk-archive.md.
+Install newly built XApps on firmware supporting API 2.19, such as OS 2.0.50.
 Release-ready artifacts are separate from public availability: follow the official index and docs/releases.md. AMBE is experimental/default OFF; DMR0.1.1 is a connection-test app without voice calls; published history stays immutable. See docs/api-2.17.md for capability and experimental limits.
 
 Official index: https://site.flashbot5.com/developer/v1/index.json
@@ -15,6 +15,7 @@ GitHub: https://github.com/LightningFive/five-robot-app-docs
 Gitee: https://gitee.com/yorium/five-robot-app-docs
 
 Mandatory XApp AI execution entry: docs/ai-workflow.md
+Copyable one-line XApp prompt: docs/xapp-prompt.txt
 Use workflow.py prepare/build. Read only the returned capability context and target template first.
 Full stable rules remain in docs/ai-reference.md; do not load all of them for every APP.
 One source-filled JSON request can use workflow.py run. Tool-owned model calls: zero.
@@ -31,10 +32,11 @@ Product input roles differ from historical CONFIRM/BACK ABI names; follow the do
 No invented SDK declarations, implicit firmware/API edits, credential disclosure or automatic device operations.
 User needs and authorization govern task scope.
 
-For API 2.17 use the same release tag on either Git mirror. Device firmware distribution is separate.
-New ws_open_ex/WSS, bounded HTTP+WS headers, http_release and Opus V2 require matched firmware.
+Use the same API 2.19 release tag on either Git mirror. Device firmware distribution is separate.
+API 2.19 introduces a local WPA2 hotspot and packaged browser interface for one client. Read docs/api-2.19.md for capability, permissions, lifecycle and quotas.
+API 2.18 adds 48 kHz mono PCM16LE/Opus resource playback. The API 2.17 voice capabilities include WSS, bounded HTTP/WS headers, explicit HTTP release and native Opus.
 API>=2.17 APPs explicitly wifi_start after preparing large codec state; older APP startup stays unchanged.
-For station Wi-Fi plus a BLE peripheral use docs/wifi-ble-coexist.md. Declare api_minor 17 and both permissions, and opt in through X622_BLE_COEXIST_WIFI in x622_ble_open.
+For station Wi-Fi plus a BLE peripheral use docs/wifi-ble-coexist.md. Use the current target API, declare both permissions and opt in through X622_BLE_COEXIST_WIFI in x622_ble_open.
 Read docs/api-2.17.md and the opus/net/http/stream capability contexts before writing voice code.
 Theme package1 supports classic ABI5/FNT3 Title common-name banks and native ABI4/NSC1v3.
 Read tools/theme/context.py --topics development,format,indexed-fonts,classic-fonts; fonts stay on Flash.

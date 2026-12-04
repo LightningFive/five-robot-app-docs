@@ -1,0 +1,36 @@
+{
+  "id": "hotspot-demo",
+  "name": "Local Wi-Fi",
+  "version": "1.0.0",
+  "api_major": 2,
+  "api_minor": 19,
+  "permissions": 16387,
+  "linear_memory": 0,
+  "stack": 4096,
+  "event_queue": 4,
+  "tick_ms": 50,
+  "launcher": {
+    "names": {
+      "en": "Local Wi-Fi",
+      "zh": "联网工具"
+    },
+    "icon": "launcher/icon.png",
+    "font": "launcher/starter.otf"
+  },
+  "required_exports": [
+    "xapp_init",
+    "xapp_tick",
+    "xapp_event",
+    "xapp_shutdown",
+    "xapp_startup_ready"
+  ],
+  "required_imports": [
+    "input_state",
+    "exit",
+    "gfx_submit",
+    "hotspot_start",
+    "hotspot_receive",
+    "hotspot_reply",
+    "hotspot_stop"
+  ]
+}

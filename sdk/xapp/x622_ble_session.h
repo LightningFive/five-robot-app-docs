@@ -17,7 +17,7 @@
  * Start copies and validates once. Existing ble_status/stop/read/send/sequence
  * and ble_gatt_read/value remain the role-specific operations, with their
  * unchanged wire layouts. No APP-side legacy compatibility layer is required.
- * This is a peripheral contract, not Beacon, scanning or Central support.
+ * API 2.16 defines the three peripheral roles. For central support see below.
  */
 /* API 2.17 opt-in for ordinary station Wi-Fi + this BLE peripheral session.
  * Requires BOTH WIFI_CONNECT and BLE_ADVERTISE permissions. No new wire fields.
@@ -32,6 +32,12 @@
 #define X622_BLE_ROLE_STREAM 1u
 #define X622_BLE_ROLE_HID 2u
 #define X622_BLE_ROLE_RECORDS 3u
+/* Central: exact peer advertising name, service UUID, RX notify UUID and TX
+ * write-with-response UUID, all little endian. Requires BLE_SCAN and BLE_ADVERTISE.
+ * state 1=searching (15 s), 2=connecting/discovering, 3=subscribed, 0=stopped.
+ * poll status.error on failure; close and reopen for a new 15 s discovery window.
+ * send accepts one <=768-byte stream write, read drains notification bytes. */
+#define X622_BLE_ROLE_CENTRAL 5u
 
 typedef struct {
     uint32_t version, size, role, flags;

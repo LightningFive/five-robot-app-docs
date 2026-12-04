@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "sdk_release": "2026.11.12.1",
-  "api_version": "2.17",
+  "sdk_release": "2026.12.04.1",
+  "api_version": "2.19",
   "package_format": 1,
   "import_module": "x622",
   "functions": [
@@ -513,6 +513,25 @@
       "declaration": "int32_t x622_crypto_gcm_open(const x622_crypto_gcm_t*,uint32_t, const void*,uint32_t,void*,uint32_t);"
     },
     {
+      "name": "crypto_p256",
+      "module": "x622",
+      "minimum_api": "2.17",
+      "wasm_parameters": [
+        "i32",
+        "i32",
+        "i32",
+        "i32"
+      ],
+      "wasm_results": [
+        "i32"
+      ],
+      "permission_mask": 0,
+      "experimental": false,
+      "permission_any_of": 0,
+      "header": "sdk/xapp/x622_xapp.h",
+      "declaration": "int32_t x622_crypto_p256(const void*,uint32_t,void*,uint32_t);"
+    },
+    {
       "name": "crypto_random",
       "module": "x622",
       "minimum_api": "2.9",
@@ -850,6 +869,75 @@
       "declaration": "int32_t x622_gfx_submit( const x622_gfx_command_t* commands, uint32_t command_bytes, int32_t dirty_x, int32_t dirty_y, int32_t dirty_w, int32_t dirty_h);"
     },
     {
+      "name": "hotspot_receive",
+      "module": "x622",
+      "minimum_api": "2.19",
+      "wasm_parameters": [
+        "i32",
+        "i32"
+      ],
+      "wasm_results": [
+        "i32"
+      ],
+      "permission_mask": 16384,
+      "experimental": false,
+      "permission_any_of": 0,
+      "header": "sdk/xapp/x622_xapp.h",
+      "declaration": "int32_t x622_hotspot_receive(void* request, uint32_t capacity);"
+    },
+    {
+      "name": "hotspot_reply",
+      "module": "x622",
+      "minimum_api": "2.19",
+      "wasm_parameters": [
+        "i32",
+        "i32",
+        "i32",
+        "i32"
+      ],
+      "wasm_results": [
+        "i32"
+      ],
+      "permission_mask": 16384,
+      "experimental": false,
+      "permission_any_of": 0,
+      "header": "sdk/xapp/x622_xapp.h",
+      "declaration": "int32_t x622_hotspot_reply(uint32_t id, uint32_t status, const void* body, uint32_t bytes);"
+    },
+    {
+      "name": "hotspot_start",
+      "module": "x622",
+      "minimum_api": "2.19",
+      "wasm_parameters": [
+        "i32",
+        "i32",
+        "i32",
+        "i32"
+      ],
+      "wasm_results": [
+        "i32"
+      ],
+      "permission_mask": 16384,
+      "experimental": false,
+      "permission_any_of": 0,
+      "header": "sdk/xapp/x622_xapp.h",
+      "declaration": "int32_t x622_hotspot_start(const char* page_path, uint32_t path_bytes, x622_hotspot_info_t* info, uint32_t info_bytes);"
+    },
+    {
+      "name": "hotspot_stop",
+      "module": "x622",
+      "minimum_api": "2.19",
+      "wasm_parameters": [],
+      "wasm_results": [
+        "i32"
+      ],
+      "permission_mask": 16384,
+      "experimental": false,
+      "permission_any_of": 0,
+      "header": "sdk/xapp/x622_xapp.h",
+      "declaration": "int32_t x622_hotspot_stop(void);"
+    },
+    {
       "name": "http_get",
       "module": "x622",
       "minimum_api": "2.1",
@@ -1033,6 +1121,22 @@
       "permission_any_of": 0,
       "header": "sdk/xapp/x622_xapp.h",
       "declaration": "int32_t x622_media_play(const char* url, uint32_t bytes);"
+    },
+    {
+      "name": "media_reserve",
+      "module": "x622",
+      "minimum_api": "2.17",
+      "wasm_parameters": [
+        "i32"
+      ],
+      "wasm_results": [
+        "i32"
+      ],
+      "permission_mask": 608,
+      "experimental": false,
+      "permission_any_of": 0,
+      "header": "sdk/xapp/x622_xapp.h",
+      "declaration": "int32_t x622_media_reserve(int32_t enabled);"
     },
     {
       "name": "media_status",
@@ -2158,7 +2262,7 @@
       10,
       1000
     ],
-    "permission_mask": 16255,
+    "permission_mask": 32767,
     "gfx_commands": 96,
     "ui_nodes": 32,
     "ui_textures": 16
@@ -2166,6 +2270,8 @@
   "notes": [
     "Header comments define detailed ownership, units and per-call quotas.",
     "Minimum API refers to the import; descriptor extensions can require a newer API.",
+    "48 kHz audio_resource descriptors require API 2.18 or later.",
+    "WIFI_HOTSPOT requires API 2.19 and shares the 48 KiB network memory limit.",
     "Static package/profile validation does not execute device services.",
     "AMBE imports are experimental, disabled by default and not approved for production transmit.",
     "No requirement to import unused random or other unused APIs."

@@ -31,8 +31,10 @@ typedef struct {
 // VOIP/decoding. One slot applies backpressure until Read.
 // V2 decoder worker12KiB (isolated C3 peak8076B); V1 remains20KiB.
 // Without PREPARE_CORE, V2 LOW_DELAY/decoder queue, stack and opaque state
-// share one 4KiB-rounded work block (one-slot 16kHz:36KiB). Stop returns the
-// complete block after worker join. No retained pool or hidden idle worker.
+// share one work block, normally 36KiB for one slot at 16kHz. A smaller
+// contiguous block is usable if it still holds all three at full size. When
+// only the full stack and core fit together, the queue and task metadata may
+// occupy a second block. Stop releases all blocks after the worker joins.
 // V2 Read accepts capacity >=32+1275 for encode or32+PCM bytes for decode.
 // PREPARE_CORE can be ORed into reserved: initialize the codec, then release
 // its bootstrap task/stack while keeping the codec state until Submit or Stop.
@@ -51,6 +53,18 @@ typedef struct {
     uint32_t submitted, completed, failed, queued_jobs, queued_results;
     uint32_t last_job_us, max_job_us, worker_stack_min, owned_bytes;
 } x622_opus_status_t; // 64 bytes; owned_bytes includes V2 work block, excludes external vendor allocations
+// Optional direct decoder-to-speaker operation, requested with opus_read and
+// this exact 24-byte descriptor. Older runtimes reject the short read. Both
+// the decoder and PCM stream must belong to the calling APP. Normal result
+// reads resume only with a new decoder after Stop. gain_q8=256 is unity.
+enum { X622_OPUS_PLAYBACK_TAG=0x3150534f };
+// Optional input in buffered_packets, replaced by the actual queue depth on
+// return. LIVE waits for a playable burst; END drains even one short frame.
+// Existing clients passing zero retain the bounded startup timeout.
+enum { X622_OPUS_PLAYBACK_LIVE=0x4c495645, X622_OPUS_PLAYBACK_END=0x454e4421 };
+typedef struct {
+    uint32_t tag, frame_samples, gain_q8, played_packets, started, buffered_packets;
+} x622_opus_playback_t;
 // Start returns positive generation immediately; poll status until READY.
 // Stop accepts cancellation immediately. Subsequent Start may return BUSY until
 // the stopped worker is reaped. APP exit joins and wipes all queues/codec state.

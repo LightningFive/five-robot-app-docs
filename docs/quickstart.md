@@ -4,11 +4,11 @@
 
 AI 默认使用[精简自动工作流](ai-workflow.md)；本页提供现有命令。模板、工具与证据范围见[实施说明](ai-rules-rollout.md)。
 
-先下载完整 SDK，固定 sdk-release.json 中的发行版。可以 GitHub/Gitee clone，或从[官方索引](https://site.flashbot5.com/developer/v1/index.json)下载 sdk.zip 并检查 checksums.json 的哈希。只有模板 ZIP 不够，头文件和工具也要同版本。
+先下载完整 SDK，固定 `sdk-release.json` 中的发行版。当前使用两处 Git 镜像的 `sdk-2026.12.04.1` 标签，构建 API 2.19。也可按[官方索引](https://site.flashbot5.com/developer/v1/index.json)核对可下载的 SDK ZIP 和 `checksums.json`。头文件、模板和工具使用同一发行。
 
 ## 准备工具
 
-Python 3.10+，Zig 0.15.2，WABT 1.0.41。六套模板带合法资产缓存，无需 Python 第三方包。自定义资产再按[环境说明](environment-cache.md)准备依赖。
+需要 Python 3.10+、Zig 0.15.2 和 WABT 1.0.41。七套模板自带授权资产缓存，使用 Python 标准库。自定义资产再按[环境说明](environment-cache.md)准备依赖。
 
 ```sh
 python tools/doctor.py --app examples/native-ui
@@ -32,7 +32,7 @@ python tools/check_product.py dist/my-app.xapp --report dist/my-app.product.json
 python tools/xapp/xapp_tool.py inspect dist/my-app.xapp
 ```
 
-模板可选 hello、native-ui、native-ui-audio、resources-zh、http、ble-session。创建器拒绝覆盖已有目录；`--name-zh` 指定中文展示名，超出默认子集时使用有许可且覆盖字符的字体，不能省略中文标题。
+模板可选 hello、native-ui、native-ui-audio、resources-zh、http、ble-session、hotspot。创建器拒绝覆盖已有目录。`--name-zh` 指定中文展示名，超出默认子集时使用有许可且覆盖字符的字体。
 修改生成目录内 main.c/app.json；资源放 resources/。多文件 C 工程用重复 `--source` 指定。
 普通桌面 C++ 的构造器、异常和标准库不能直接搬进 freestanding 应用。
 
@@ -46,7 +46,7 @@ validate 从最终包重新解析并运行 WABT，不相信现成报告；inspec
 python tools/test_sdk.py
 ```
 
-这会检查文档和快照、Python 负例、六模板真实编译、独立产品包验证及原生 C 状态桩测试。
+这会检查文档和快照、Python 负例、七套模板实际编译、独立产品包验证及原生 C 状态桩测试。
 输出 build/template-check/。交互测试覆盖启动松手、空闲不重绘、极值/重复操作、网络失败/超时与退出。
 原生桩不模拟设备渲染、TLS、音频或 C3 性能。Windows 可用 `py -3`，macOS/Linux 通常用 `python3` 替换命令前缀。
 

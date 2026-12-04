@@ -7,7 +7,8 @@ from xapp.wasm_profile import IMPORTS, EXPORTS, PERMISSIONS
 
 def minimum_minor(name):
     # These gates mirror tools/xapp/xapp_tool.py, not guessed capabilities.
-    if name.startswith('opus_') or name in ('ws_open_ex','ws_status_ex','http_request_headers','http_release'): return 17
+    if name.startswith('hotspot_'): return 19
+    if name.startswith('opus_') or name in ('media_reserve','crypto_p256','ws_open_ex','ws_status_ex','http_request_headers','http_release'): return 17
     if name in ('ble_open','clock_utc') or name.startswith(('ble_beacon_','udp_','ws_','ambe_')): return 16
     if name.startswith('ui_'): return 15
     if name.startswith('file_') or name == 'pcm_volume': return 13
@@ -59,10 +60,12 @@ def generate():
                       'gfx_commands':96, 'ui_nodes':32, 'ui_textures':16},
             'notes':['Header comments define detailed ownership, units and per-call quotas.',
                      'Minimum API refers to the import; descriptor extensions can require a newer API.',
+                     '48 kHz audio_resource descriptors require API 2.18 or later.',
+                     'WIFI_HOTSPOT requires API 2.19 and shares the 48 KiB network memory limit.',
                      'Static package/profile validation does not execute device services.',
                      'AMBE imports are experimental, disabled by default and not approved for production transmit.',
                      'No requirement to import unused random or other unused APIs.']}
 
 
 if __name__=='__main__':
-    (ROOT/'api.json').write_text(json.dumps(generate(),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    (ROOT/'api.json').write_text(json.dumps(generate(),ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')

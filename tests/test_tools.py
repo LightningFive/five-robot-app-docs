@@ -111,7 +111,7 @@ class PublicSDK(unittest.TestCase):
     def test_wrong_memory_and_permission_bits(self):
         for memory in (b'\x00', b'\x01\x00\x01', b'\x01\x01\x01\x02'):
             with self.assertRaises(ValueError): check(module(memory=memory),0)
-        with self.assertRaises(ValueError): check(module(),128)
+        with self.assertRaises(ValueError): check(module(),32768)
         for stack in (0,4095,8193):
             with self.assertRaises(ValueError): check(module(),0,stack=stack)
 

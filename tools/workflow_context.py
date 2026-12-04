@@ -7,9 +7,9 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 CAPABILITIES = {
     'ui': ('7', ['x622_ui.h'], ('ui_',)),
-    'gfx': ('7', ['x622_raster.h'], ('gfx_',)),
+    'gfx': ('7', ['x622_raster.h', 'x622_gfx_layer.h'], ('gfx_',)),
     'audio': ('9', ['x622_audio.h'], ('audio_', 'media_')),
-    'http': ('10', ['x622_http.h', 'x622_http_ex.h', 'x622_http_headers.h'], ('wifi_', 'http_')),
+    'http': ('10', ['x622_http.h', 'x622_http_ex.h', 'x622_http_headers.h', 'x622_http_session.h'], ('wifi_', 'http_')),
     'net': ('10', ['x622_net.h', 'x622_net_ex.h', 'x622_http_headers.h'], ('udp_', 'ws_', 'wifi_')),
     'ble': ('11', ['x622_ble.h', 'x622_ble_gatt.h', 'x622_ble_session.h', 'x622_ble_beacon.h'], ('ble_',)),
     'opus': ('11', ['x622_opus.h', 'x622_audio_stream.h'], ('opus_', 'pcm_')),
@@ -19,11 +19,13 @@ CAPABILITIES = {
     'datagram': ('11', ['x622_datagram.h'], ('datagram_',)),
     'crypto': ('11', ['x622_crypto.h'], ('crypto_',)),
     'gateway': ('10', ['x622_gateway.h'], ('wifi_gateway_', 'wifi_private_')),
+    'hotspot': ('10', ['x622_hotspot.h'], ('hotspot_',)),
     'storage': ('12', [], ('storage_', 'file_')),
     'device': ('11', ['x622_clock.h'], ('battery', 'backlight', 'power_off', 'serial_', 'clock_')),
 }
 TEMPLATES = {'hello': ['gfx'], 'native-ui': ['ui'], 'native-ui-audio': ['ui', 'audio'],
-             'resources-zh': ['gfx'], 'http': ['gfx', 'http'], 'ble-session': ['gfx', 'ble']}
+             'resources-zh': ['gfx'], 'http': ['gfx', 'http'], 'ble-session': ['gfx', 'ble'],
+             'hotspot': ['gfx', 'hotspot']}
 
 
 def capabilities(values=(), template='native-ui'):
@@ -92,11 +94,13 @@ def context(selected, template='native-ui'):
     for number in sorted({CAPABILITIES[name][0] for name in selected}, key=int):
         parts.append(section(number))
     if set(selected) & {'opus','net','http'}:
-        parts.append('API 2.17 requires explicit wifi_start after APP-owned preparation; older APP startup remains unchanged. Opus is native, half duplex, asynchronous and bounded: BUSY does not consume input. Stop/release before direction change. The current desktop simulator does not prove codec or audio fidelity. Read docs/api-2.17.md for WSS headers and resource budgets.')
+        parts.append('API 2.17 and later require explicit wifi_start after APP-owned preparation. Opus is native, half duplex, asynchronous and bounded: BUSY does not consume input. Stop/release before direction change. The current desktop simulator does not prove codec or audio fidelity. Read docs/api-2.17.md for WSS headers and resource budgets.')
+    if 'hotspot' in selected:
+        parts.append('For a standalone local hotspot, request WIFI_HOTSPOT (16384). Enable system Wi-Fi, release STA, BLE and ESP-NOW before starting, poll hotspot_receive from a tick, and stop on exit. The hotspot serves its packaged page and /api only. Read docs/api-2.19.md for its limits.')
     if 'ble' in selected and set(selected) & {'http', 'net'}:
         parts.append(
-            'For simultaneous station Wi-Fi and a BLE peripheral, set app.json api_minor to 17 '
-            'even when imports infer 2.16. Request WIFI_CONNECT and BLE_ADVERTISE. '
+            'For simultaneous station Wi-Fi and a BLE peripheral, use the current SDK package target 2.19. '
+            'The coexistence feature first requires API 2.17. Request WIFI_CONNECT and BLE_ADVERTISE. '
             'Set X622_BLE_COEXIST_WIFI in the versioned ble_open config and call wifi_start explicitly. '
             'Poll readiness and stop each service independently. See docs/wifi-ble-coexist.md.')
     parts.append('## Actual imports: declaration / minimum API / permission mask')

@@ -12,7 +12,7 @@ SDK 2026.10.28.1 / API 2.16 增加 `ble_open`，保留旧 BLE ABI。冻结、上
 | 状态、停止与绑定隔离 | `x622_ble_status`、`x622_ble_stop`、停止后 `x622_ble_forget` |
 | 连接后的发送 | `x622_ble_send` / `x622_ble_sequence`，不是广播数据提交接口 |
 | 独立普通 Beacon | API2.16 `ble_beacon_*`，自有128位Service UUID、0..8 B服务数据，不可连接；任意广播载荷/制造商数据未开放 |
-| 扫描与 Central | 当前没有公开接口，与外设或 Beacon 是不同能力 |
+| 扫描与 Central | 新版 `x622_ble_open` 支持受限 Central 会话，按设备广播名和 GATT UUID 连接，需 BLE_SCAN 和 BLE_ADVERTISE。结构及兼容条件见[会话头文件](../sdk/xapp/x622_ble_session.h) |
 
 `BLE_ADVERTISE`（256）是历史权限名。底层固件为 GATT/HID 自动发布服务与名称，并不意味着 WASM 可以控制任意广播。WASM 不得自行导入 ESP-IDF/NimBLE 或传入宿主指针绕过限制。
 

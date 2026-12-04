@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 I32, I64 = 0x7F, 0x7E
-PERMISSIONS = 0x3F7F
+PERMISSIONS = 0x7FFF
 # (parameter types, result types, required permission bits)
 IMPORTS = {
     "ws_open_ex": ("ii", "i", 96), "ws_status_ex": ("iii", "i", 96),
@@ -24,9 +24,12 @@ IMPORTS = {
     "ui_scene": ("iii", "i", 2), "ui_stats": ("ii", "i", 2),
     "wifi_gateway_start": ("ii", "i", 32), "wifi_gateway_status": ("ii", "i", 32),
     "wifi_gateway_stop": ("", "i", 32),
+    "hotspot_start": ("iiii", "i", 16384), "hotspot_receive": ("ii", "i", 16384),
+    "hotspot_reply": ("iiii", "i", 16384), "hotspot_stop": ("", "i", 16384),
     "http_request_ex": ("ii", "i", 96), "http_poll_ex": ("ii", "i", 96),
     "ble_gatt_start": ("ii", "i", 256), "ble_gatt_read": ("ii", "i", 256),
     "ble_gatt_value": ("ii", "i", 256), "crypto_sha256": ("iiii", "i", 0),
+    "crypto_p256": ("iiii", "i", 0),
     "crypto_random": ("ii", "i", 0), "crypto_gcm_open": ("iiiiii", "i", 0),
     "tracker_load": ("ii", "i", 512), "tracker_control": ("ii", "i", 512),
     "tracker_stop": ("", "i", 512), "tracker_status": ("ii", "i", 512),
@@ -67,6 +70,7 @@ IMPORTS = {
     "wifi_saved_set_default": ("i", "i", 32), "wifi_saved_remove": ("i", "i", 32),
     "http_get": ("iiii", "i", 96), "power_off": ("", "i", 2048),
     "exit": ("", "i", 0),
+    "media_reserve": ("i", "i", 608),
     "media_play": ("ii", "i", 608), "media_stop": ("", "i", 512),
     "media_volume": ("i", "i", 512), "media_status": ("ii", "i", 512),
     "media_levels": ("ii", "i", 512),
@@ -220,7 +224,7 @@ def check(wasm: bytes, permissions: int, host_heap: int = 0, stack: int = 4096) 
             raise ValueError(f"immutable i32 global required: {name}")
         values[name] = globals_[index][1]
     data_end, heap_base = values["__data_end"], values["__heap_base"]
-    limit = 49152 if permissions & (32 | 8192) else 65536
+    limit = 49152 if permissions & (32 | 8192 | 16384) else 65536
     if not 0 <= data_end <= heap_base <= limit or heap_base % 16:
         raise ValueError(f"static memory exceeds profile ({limit} B) or is unaligned")
     stacks = [v for m, v in globals_ if m and 0 <= v <= heap_base]

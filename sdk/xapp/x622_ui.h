@@ -17,6 +17,17 @@ extern "C" {
 #define X622_UI_RECT 1u
 #define X622_UI_MASK_A4 2u
 #define X622_UI_RGB565 3u
+/* Optional retained-UI extension. A one-byte texture request with this kind,
+ * width=height=0 returns 1 on supporting firmware. Render a line into a
+ * normal MASK_A4 slot (up to 2048 output bytes). Little-endian packet:
+ * u8 version=1, u8 count (1..96), i16 initial pen x; then count u16 offsets
+ * from packet start. Each offset addresses {u8 advance,w,h; i8 left,top;
+ * packed A4 pixels}. Repeated glyphs can share an offset. Ink is clipped
+ * to the texture; zero coverage preserves earlier ink. No pointers retained.
+ * Version 2 optionally thresholds glyph coverage at 6/15 for a fixed one-bit
+ * working set. Probe with byte 2 to negotiate this mode (returns 2).
+ * After a successful probe, config.stripe_rows=0 reuses the current DMA stripe. */
+#define X622_UI_GLYPH_RUN_A4 0xA5u
 #define X622_UI_MAX_NODES 32u
 #define X622_UI_MAX_TEXTURES 16u
 #pragma pack(push, 1)

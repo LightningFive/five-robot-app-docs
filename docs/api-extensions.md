@@ -19,6 +19,10 @@
 | 2.13 | 私有文件流、PCM 音量 | [主 SDK](../sdk/xapp/x622_xapp.h)、[音频流](../sdk/xapp/x622_audio_stream.h) |
 | 2.14 | HID 触摸屏 Feature Report | [BLE](../sdk/xapp/x622_ble.h) |
 | 2.15 | 原生缓存 UI、纹理、动画与统计 | [UI](../sdk/xapp/x622_ui.h) |
+| 2.16 | BLE 会话与 Beacon、有界 IP UDP/WS、UTC | [2.16 合同](api-2.16.md) |
+| 2.17 | WSS、HTTP/WS 请求头、双向 Opus 和 STA Wi-Fi/BLE 外设共存 | [2.17 合同](api-2.17.md) |
+| 2.18 | 48 kHz 包内音频 | [音频更新](api-2.19.md#218-包内音频支持-48-khz) |
+| 2.19 | 独立热点、DHCP 与本地网页 | [热点合同](api-2.19.md#219-独立-wi-fi-热点) |
 
 ## API 2.15 绘制顺序
 
@@ -29,4 +33,4 @@
 5. 通过 ui_stats 读取实际耗时；frame_ms 是目标周期，不是硬件帧率承诺。
 
 配置结构 16 B，节点 32 B；每场景 1..32 节点，最多 16 个纹理槽，A4 高半字节在先。
-使用 ui_* 时，app.json 必须声明 api_minor 至少 15。配置和节点结构必须正确填 size/version 与保留字段。
+ui_* 的最低 API 为 2.15。当前 SDK 构建的应用统一声明 API 2.19。配置和节点结构须正确填写 size/version 与保留字段。
