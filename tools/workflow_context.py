@@ -96,10 +96,10 @@ def context(selected, template='native-ui'):
     if set(selected) & {'opus','net','http'}:
         parts.append('API 2.17 and later require explicit wifi_start after APP-owned preparation. Opus is native, half duplex, asynchronous and bounded: BUSY does not consume input. Stop/release before direction change. The current desktop simulator does not prove codec or audio fidelity. Read docs/api-2.17.md for WSS headers and resource budgets.')
     if 'hotspot' in selected:
-        parts.append('For a standalone local hotspot, request WIFI_HOTSPOT (16384). Enable system Wi-Fi, release STA, BLE and ESP-NOW before starting, poll hotspot_receive from a tick, and stop on exit. The hotspot serves its packaged page and /api only. Read docs/api-2.19.md for its limits.')
+        parts.append('For a standalone local hotspot, request WIFI_HOTSPOT (16384). Enable system Wi-Fi, release STA, BLE and ESP-NOW before starting, poll hotspot_receive from a tick, and stop on exit. The hotspot serves its packaged page and /api only. Use hotspot_start_ex for optional portal, numeric PIN or WAIT_FOR_IP. Poll hotspot_clients every 250 ms, keep the join QR until DHCP completes and offer a manual URL. Read docs/api-2.20.md.')
     if 'ble' in selected and set(selected) & {'http', 'net'}:
         parts.append(
-            'For simultaneous station Wi-Fi and a BLE peripheral, use the current SDK package target 2.19. '
+            'For simultaneous station Wi-Fi and a BLE peripheral, use the current SDK package target 2.20. '
             'The coexistence feature first requires API 2.17. Request WIFI_CONNECT and BLE_ADVERTISE. '
             'Set X622_BLE_COEXIST_WIFI in the versioned ble_open config and call wifi_start explicitly. '
             'Poll readiness and stop each service independently. See docs/wifi-ble-coexist.md.')

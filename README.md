@@ -1,6 +1,6 @@
 # 五号机器人 XApp SDK
 
-**SDK 2026.12.04.1 · API 2.19 · XApp 包格式 1**。接口来自支持 API 2.19 的 2.0.50 主系统源码。本版统一构建 API 2.19 的 XApp。应用可以让手机直连设备热点并通过浏览器交换数据。API 2.18 的 48 kHz 包内音频也随本版发布。[API 2.19 更新与契约](docs/api-2.19.md)
+**SDK 2026.12.21.1 · API 2.20 · XApp 包格式 1**。适用于 AI Buddy 2.0.56。应用可引导手机打开本地网页、使用八位热点密码，并在手机取得地址后切换二维码。[API 2.20 更新与示例](docs/api-2.20.md)
 
 制作设备主题：先读[主题 AI 制作入口](docs/theme-ai.md)。把入口中的一句话加上风格需求发给 AI，按公开数据合同制作原生 240×240 预览、`.xtheme`、源码和验证记录。主题资料独立修订，见[主题机器索引](docs/themes/index.json)与[可复制纯文本](docs/themes/prompt.txt)。
 
@@ -10,7 +10,7 @@
 
 [GitHub](https://github.com/LightningFive/five-robot-app-docs) · [Gitee](https://gitee.com/yorium/five-robot-app-docs) · [官方版本索引和 SDK 下载](https://site.flashbot5.com/developer/v1/index.json) · [安装工作台](https://site.flashbot5.com/install)
 
-开发固定 Git 标签 `sdk-2026.12.04.1`，整套使用同一发行的头文件、工具和示例。安装新应用前，确认设备固件支持 API 2.19。
+开发固定 Git 标签 `sdk-2026.12.21.1`，整套使用同一发行的头文件、工具和示例。安装新应用前，确认设备固件支持 API 2.20。
 
 旧版 SDK 见[历史归档](docs/sdk-archive.md)。
 
@@ -36,7 +36,7 @@ python tools/workflow.py build --app work/my-app
 
 | 内容 | 用途 |
 | --- | --- |
-| [公开头文件](sdk/xapp/x622_xapp.h) | API 2.19 声明和数据结构 |
+| [公开头文件](sdk/xapp/x622_xapp.h) | API 2.20 声明和数据结构 |
 | [基础交互](examples/hello/README.md) | 启动键松手、菜单、明确退出、绘制失败处理 |
 | [原生动画 UI](examples/native-ui/README.md) | 稳定节点、缓存预算、原生插值、退出释放 |
 | [原生音画 UI](examples/native-ui-audio/README.md) | 可见首屏、中键动作、双轨 PCM 与退出清理 |
@@ -44,7 +44,7 @@ python tools/workflow.py build --app work/my-app
 | [异步联网](examples/http/README.md) | Wi-Fi/HTTP 状态、错误、超时、可退出 |
 | [BLE 会话](examples/ble-session/README.md) | API 2.16 GATT 启停、状态、失败与退出 |
 | [Wi-Fi 与 BLE 共存](docs/wifi-ble-coexist.md) | API 2.17 共存标志、最低版本、权限、启动和真机验收 |
-| [独立 Wi-Fi 热点](docs/api-2.19.md) | API 2.19 手机直连、包内网页和业务收发 |
+| [独立 Wi-Fi 热点](docs/api-2.20.md) | API 2.20 手机配网引导和连接状态 |
 | [API 索引](api.json) | 实际导入名/签名/权限/最低 API、生命周期和限制 |
 | [工具锁文件](toolchain.lock.json) | 官方归档、固定版本、SHA256、支持平台 |
 | `tools/workflow.py` | 用户自动准备、按能力上下文、一次构建交付、增量缓存和错误摘要 |

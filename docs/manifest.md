@@ -3,7 +3,7 @@
 ```json
 {
   "id": "hello-five", "name": "Hello Five", "version": "1.0.0",
-  "api_major": 2, "api_minor": 19, "permissions": 3,
+  "api_major": 2, "api_minor": 20, "permissions": 3,
   "linear_memory": 0, "stack": 4096, "event_queue": 8, "tick_ms": 100
 }
 ```
@@ -13,7 +13,7 @@
 | id | 1..23 个小写 ASCII 字母、数字、下划线、连字符；同 ID 表示更新 |
 | name | 1..47 UTF-8 字节 |
 | version | 1..15 UTF-8 字节；应用版本与 API 版本分开 |
-| api_major / api_minor | 本版 SDK 固定生成 API 2.19 的包，省略时也使用 2.19 |
+| api_major / api_minor | 本版 SDK 固定生成 API 2.20 的包，省略时也使用 2.20 |
 | permissions | 最小权限位图；3 表示按键与前台显示 |
 | linear_memory | 必须为 0；不是可自由申请的 WASM 页数 |
 | stack | 解释器栈 4096..8192 字节 |
@@ -23,7 +23,7 @@ Schema 位于 [manifest.schema.json](../tools/xapp/manifest.schema.json)。Schem
 
 可选 `launcher` 包含英文/中文名称、方形 PNG 图标、字体路径。中文名必须有你有权使用的 TTF/TTC/OTF，生成器做原生大小的字形子集；不要把私有字体、下载缓存或无权分发的资源直接提交仓库。
 面向用户的新产品交付按[统一契约 APP 规则](ai-reference.md#3-模板应用名称与图标)提供图标、双语名称和所需中文字形。包格式仍允许旧包缺少 launcher；拟补的产品质量检查不应修改协议兼容性，状态见[落地方案](ai-rules-rollout.md)。
-SDK 常量 `X622_XAPP_API_MINOR=19` 表示头文件版本。编辑 `app.json` 时显式填写 API 2.19，或使用打包器的默认值。
+SDK 常量 `X622_XAPP_API_MINOR=20` 表示头文件版本。编辑 `app.json` 时显式填写 API 2.20，或使用打包器的默认值。
 # 构建验收附加字段
 
 本 SDK 另支持 `required_exports`、`required_imports` 字符串数组，只约束最终 WASM 的链接结果，不改变设备包头或 XAPP API。

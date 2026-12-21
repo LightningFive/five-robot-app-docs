@@ -4,7 +4,7 @@
 
 AI 默认使用[精简自动工作流](ai-workflow.md)；本页提供现有命令。模板、工具与证据范围见[实施说明](ai-rules-rollout.md)。
 
-先下载完整 SDK，固定 `sdk-release.json` 中的发行版。当前使用两处 Git 镜像的 `sdk-2026.12.04.1` 标签，构建 API 2.19。也可按[官方索引](https://site.flashbot5.com/developer/v1/index.json)核对可下载的 SDK ZIP 和 `checksums.json`。头文件、模板和工具使用同一发行。
+先下载完整 SDK，固定 `sdk-release.json` 中的发行版。当前使用两处 Git 镜像的 `sdk-2026.12.21.1` 标签，构建 API 2.20。也可按[官方索引](https://site.flashbot5.com/developer/v1/index.json)核对可下载的 SDK ZIP 和 `checksums.json`。头文件、模板和工具使用同一发行。
 
 ## 准备工具
 

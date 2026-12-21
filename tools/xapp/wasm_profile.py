@@ -24,6 +24,7 @@ IMPORTS = {
     "ui_scene": ("iii", "i", 2), "ui_stats": ("ii", "i", 2),
     "wifi_gateway_start": ("ii", "i", 32), "wifi_gateway_status": ("ii", "i", 32),
     "wifi_gateway_stop": ("", "i", 32),
+    "hotspot_start_ex": ("iiiii", "i", 16384), "hotspot_clients": ("", "i", 16384),
     "hotspot_start": ("iiii", "i", 16384), "hotspot_receive": ("ii", "i", 16384),
     "hotspot_reply": ("iiii", "i", 16384), "hotspot_stop": ("", "i", 16384),
     "http_request_ex": ("ii", "i", 96), "http_poll_ex": ("ii", "i", 96),

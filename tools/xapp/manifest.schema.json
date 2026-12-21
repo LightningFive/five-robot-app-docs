@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "X622 XApp API 2.19 fixed-memory build profile",
+  "title": "X622 XApp API 2.20 fixed-memory build profile",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "name", "version"],
@@ -20,7 +20,7 @@
     "name": {"type": "string", "minLength": 1, "description": "1..47 UTF-8 bytes; byte length is checked by the packager."},
     "version": {"type": "string", "minLength": 1, "description": "1..15 UTF-8 bytes; byte length is checked by the packager."},
     "api_major": {"const": 2, "default": 2},
-    "api_minor": {"const": 19, "default": 19},
+    "api_minor": {"const": 20, "default": 20},
     "permissions": {"type": "integer", "minimum": 0, "maximum": 32767, "default": 0, "description": "Public permission mask 0x7FFF. WIFI_CONNECT (32), ESPNOW (8192) and WIFI_HOTSPOT (16384) require <=48 KiB physical linear memory. Release validation checks import/permission mismatches."},
     "linear_memory": {
       "type": "integer",

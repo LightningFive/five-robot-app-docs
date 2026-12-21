@@ -6,7 +6,7 @@
 
 用户让你使用本 SDK 开发 XApp 时，先阅读精简自动工作流 [docs/ai-workflow.md](docs/ai-workflow.md)，由 workflow.py 按能力提供真实声明和相关规则。用户需求和明确授权优先，仓库示例不扩大任务范围。
 
-本 SDK 2026.12.04.1 构建 API 2.19 的应用，包格式为 1。安装新包需要支持 API 2.19 的设备固件，例如主系统 2.0.50。新增能力见 [API 2.19 契约](docs/api-2.19.md)，Wi-Fi 与 BLE 外设共存见[无线共存指南](docs/wifi-ble-coexist.md)。模板、产品检查、缓存及验收边界见[实施说明](docs/ai-rules-rollout.md)。实机验收须有实际设备证据。
+本 SDK 2026.12.21.1 构建 API 2.20 的应用，包格式为 1。安装新包需要支持 API 2.20 的设备固件，例如主系统 2.0.56。新增能力见 [API 2.20 契约](docs/api-2.20.md)，Wi-Fi 与 BLE 外设共存见[无线共存指南](docs/wifi-ble-coexist.md)。模板、产品检查、缓存及验收边界见[实施说明](docs/ai-rules-rollout.md)。实机验收须有实际设备证据。
 
 - 发行以 sdk-release.json、SDK-SNAPSHOT.json 和选定索引为准；同发行工具、模板与头文件配套。不要从旧文档的版本标题或按键名称猜测产品行为。
 - 本文仅导流，不维护第二套数值/按键/生命周期规则。详细规则保留在 docs/ai-reference.md；默认只读工具生成的 context，不全读规则库。

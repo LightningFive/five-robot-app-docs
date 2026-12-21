@@ -1,6 +1,6 @@
 # 自动化接口与维护说明
 
-当前 XApp SDK 以 API 2.19 为构建目标。可用性以对应 SDK 发行与配套固件为准。[一句话提示词](xapp-prompt.txt) · [开发入口](ai-workflow.md)
+当前 XApp SDK 以 API 2.20 为构建目标。可用性以对应 SDK 发行与配套固件为准。[一句话提示词](xapp-prompt.txt) · [开发入口](ai-workflow.md)
 常规 AI 只读[短入口](ai-workflow.md)、工具生成的 context 和目标模板源码。
 完整规则移至 [ai-reference.md](ai-reference.md)，保留稳定编号，不再全量注入每个任务。
 
@@ -14,7 +14,7 @@ python tools/workflow.py build --app work/demo
 
 `prepare` 自动复制模板、准备需要的新中文名资产并生成能力上下文。默认模板不下载字体依赖；
 名称超出随包小字库时才调用锁定的 HarmonyOS Sans SC 与隔离依赖缓存，禁止 Noto Sans SC 回退。字体文件保持原字节，渲染字形缓存入包。禁止覆盖既有目录，失败不会留下半个 APP。
-生成前检查身份、名称、内存/调度配置和实际 API。JSON 请求可声明业务 imports，自动推导权限，构建目标固定为 API 2.19。
+生成前检查身份、名称、内存/调度配置和实际 API。JSON 请求可声明业务 imports，自动推导权限，构建目标固定为 API 2.20。
 这些检查在字体或工具下载之前完成；业务代码保留模板已验证的首屏、松手、按键和释放路径，降低首轮失败概率。
 `build` 自动查找工具，缺项才有界调用 bootstrap；支持原有显式路径/环境变量和共享缓存。
 `--offline` 禁止自动准备阶段出网。开发机不修改全局 Python；安装器、串口、固件不参与。

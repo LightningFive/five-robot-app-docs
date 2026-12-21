@@ -10,6 +10,18 @@
 #define X622_HOTSPOT_GET 1u
 #define X622_HOTSPOT_POST 2u
 
+/* API 2.20. Pass this flag to hotspot_start_ex for AP-only DNS and
+ * phone portal detection. Only the local IPv4 origin serves the page
+ * and /api. The phone may require tapping a notification or scanning
+ * the page URL. Zero flags keep the original manual-only behavior. */
+#define X622_HOTSPOT_PORTAL 1u
+/* Opt in to a fresh eight-digit WPA2 password. The default stays at
+ * twelve alphanumeric characters. Treat the digits as a string. */
+#define X622_HOTSPOT_NUMERIC_PIN 2u
+/* Count only an associated phone assigned IPv4 by this session's DHCP
+ * server. Leave the join QR visible while authentication/DHCP is pending. */
+#define X622_HOTSPOT_WAIT_FOR_IP 4u
+
 typedef struct {
     char ssid[33], password[13];
     uint8_t ipv4[4], reserved[2];

@@ -31,7 +31,7 @@ extern "C" {
 #endif
 
 #define X622_XAPP_API_MAJOR 2
-#define X622_XAPP_API_MINOR 19
+#define X622_XAPP_API_MINOR 20
 
 #define X622_OK 0
 #define X622_ERR_INVALID_ARGUMENT (-1)
@@ -320,14 +320,23 @@ X622_IMPORT("power_off") int32_t x622_power_off(void);
 #define X622_MEDIA_RECONNECTING 5
 #define X622_MEDIA_ERROR 6
 
-// Native HTTP/MP3 playback. The service owns decoding and I2S timing while the
-// APP remains responsible for station selection and UI state.
+// Native HTTP/MP3 playback. After a successful HLS capability query, media_play
+// also accepts .m3u8 live media playlists with clear, consecutive ADTS/AAC segments.
 X622_IMPORT("media_play") int32_t x622_media_play(const char* url, uint32_t bytes);
 // Optional API 2.17. Release idle MP3 buffers before HTTPS work with 0.
 // 1 reserves the live-stream decoder. 2 is finite-track playback (requires
 // STORAGE_PRIVATE): a known-length audio response up to 8 MiB is temporarily
 // buffered in available app storage, then TLS is released before decoding.
 // Stop, EOF and exit discard the temporary file. Active streams reject changes.
+// 3 queries live ADTS/HLS support without reserving resources. Older hosts
+// reject this value; callers can continue using their MP3 sources.
+#define X622_MEDIA_QUERY_HLS_ADTS 3
+// A host answering 4 can also demultiplex an ADTS service from MPEG-TS segments.
+#define X622_MEDIA_QUERY_HLS_TS_AAC 4
+// A media app can optionally export the following empty hint. Hosts with
+// live AAC reserve that decoder while large internal RAM blocks are available.
+// The host inspects its presence and never calls it.
+// X622_EXPORT("xapp_prefers_live_aac") void xapp_prefers_live_aac(void) {}
 X622_IMPORT("media_reserve") int32_t x622_media_reserve(int32_t enabled);
 X622_IMPORT("media_stop") int32_t x622_media_stop(void);
 // The last request takes effect on the next media frame. See pcm_volume for
@@ -487,6 +496,15 @@ X622_IMPORT("hotspot_receive") int32_t x622_hotspot_receive(void* request, uint3
 X622_IMPORT("hotspot_reply") int32_t x622_hotspot_reply(uint32_t id, uint32_t status,
                                                        const void* body, uint32_t bytes);
 X622_IMPORT("hotspot_stop") int32_t x622_hotspot_stop(void);
+// API 2.20. Same WIFI_HOTSPOT permission and output as hotspot_start.
+// Combine the flags in x622_hotspot.h, or use 0. A failed start writes no info.
+X622_IMPORT("hotspot_start_ex") int32_t x622_hotspot_start_ex(const char* page_path, uint32_t path_bytes,
+                                                              x622_hotspot_info_t* info, uint32_t info_bytes,
+                                                              uint32_t flags);
+// Associated phones on this APP's AP (0 or 1), negative on error.
+// WAIT_FOR_IP additionally requires an IPv4 assignment since the latest join.
+// No page visit or /api request required. Poll e.g. every 250 ms.
+X622_IMPORT("hotspot_clients") int32_t x622_hotspot_clients(void);
 // Record GATT: BLE_ADVERTISE, same exclusive radio lease; ble_stop/status apply.
 X622_IMPORT("ble_gatt_start") int32_t x622_ble_gatt_start(const x622_ble_gatt_profile_t*,uint32_t);
 X622_IMPORT("ble_gatt_read") int32_t x622_ble_gatt_read(void*,uint32_t);

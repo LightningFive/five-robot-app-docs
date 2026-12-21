@@ -1,8 +1,8 @@
 # AI 开发 XApp：自动工作流
 
-API 2.19 固定标签为 `sdk-2026.12.04.1`。复用同版 SDK，或从 GitHub/Gitee 浅克隆一次。发行 ZIP 按配套清单校验。在 SDK 根目录运行，需要 Python 3.10+。[一句话提示词](xapp-prompt.txt)
+API 2.20 固定标签为 `sdk-2026.12.21.1`。复用同版 SDK，或从 GitHub/Gitee 浅克隆一次。发行 ZIP 按配套清单校验。在 SDK 根目录运行，需要 Python 3.10+。[一句话提示词](xapp-prompt.txt)
 
-模板和打包器统一生成 API 2.19 的 XApp，安装前确认固件支持 API 2.19。[API 契约](api-2.19.md) · [历史归档](sdk-archive.md)
+模板和打包器统一生成 API 2.20 的 XApp，安装前确认固件支持 API 2.20。[API 契约](api-2.20.md) · [历史归档](sdk-archive.md)
 
 ## 常规只做两步
 
@@ -36,7 +36,7 @@ python tools/workflow.py build --app work/my-app
 - 内存不足时清理已取得的资源，保留左键返回。按[内存配置](memory-profile.md)验证最重负载和失败恢复。
 - Wi-Fi 与 BLE 共存选 `ble,http` 或 `ble,net`。见[无线共存指南](wifi-ble-coexist.md)。
 - 连接路由器时显式调用 `x622_wifi_start()`。WSS、HTTP/WS 自定义头和双向 Opus 见 [API 2.17 合同](api-2.17.md)。AMBE 默认关闭。
-- 手机直连和本地网页使用 `hotspot` 能力，由应用显式启动和关闭热点。申请 `WIFI_HOTSPOT` 并按独占无线模式的契约处理切换。[API 2.19 契约](api-2.19.md)
+- 手机直连和本地网页使用 `hotspot` 能力，由应用显式启动和关闭热点。申请 `WIFI_HOTSPOT`。需引导手机打开网页时使用 `hotspot_start_ex`，等待手机取得地址后再从入网码切换到网页码，保留手动访问地址。[API 2.20 契约](api-2.20.md)
 - `stream` 的 PCM 导入最低 API 2.7 仍保留：16 kHz 采集／播放不变；8 kHz 仅 API 2.16 播放可用，不能按导入名的最低版本放行旧固件。按真实输入速率配置，不为原生 8 kHz 源额外升采样。详见 context 的 IO-08。
 - 遵守用户的视觉和功能需求；按最坏分支编写有意义的业务测试，不能只改模板名称就宣称完成。
 - `candidate` 只表示候选包。静态、主机、最终 WASM 与实机分别记录，缺少的运行/预览/实机项保持未测。交付简要写明版本、按键、已测与限制。

@@ -22,7 +22,7 @@ def with_api_minor(blob, minor):
 
 
 class ApiCompatibility(unittest.TestCase):
-    def test_default_build_is_219_and_legacy_packages_are_still_readable(self):
+    def test_default_build_is_220_and_legacy_packages_are_still_readable(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             args = SimpleNamespace(manifest=root/'app.json', wasm=root/'app.wasm',
@@ -33,13 +33,13 @@ class ApiCompatibility(unittest.TestCase):
             xapp_tool.command_pack(args)
             blob = args.output.read_bytes()
             header = xapp_tool.verify_bytes(blob)
-            self.assertEqual((header['api_major'], header['api_minor']), (2, 19))
-            for minor in (16, 17, 18):
+            self.assertEqual((header['api_major'], header['api_minor']), (2, 20))
+            for minor in (16, 17, 18, 19):
                 with self.subTest(minor=minor):
                     self.assertEqual(xapp_tool.verify_bytes(with_api_minor(blob, minor))['api_minor'], minor)
                     manifest['api_minor'] = minor
                     args.manifest.write_text(json.dumps(manifest), encoding='utf-8')
-                    with self.assertRaisesRegex(ValueError, 'API 2.19'):
+                    with self.assertRaisesRegex(ValueError, 'API 2.20'):
                         xapp_tool.command_pack(args)
                     self.assertEqual(args.output.read_bytes(), blob)
 
@@ -54,12 +54,34 @@ class ApiCompatibility(unittest.TestCase):
             self.assertEqual(index[name]['minimum_api'], '2.19')
             self.assertEqual(index[name]['permission_mask'], 1 << 14)
 
+        for name, arity in (('hotspot_start_ex', 5), ('hotspot_clients', 0)):
+            self.assertEqual(index[name]['minimum_api'], '2.20')
+            self.assertEqual(index[name]['permission_mask'], 16384)
+            self.assertEqual(index[name]['wasm_parameters'], ['i32'] * arity)
+
+    def test_hotspot_clients_rejects_219_and_missing_permission(self):
+        with tempfile.TemporaryDirectory() as directory:
+            p = Path(directory)
+            args = SimpleNamespace(manifest=p/'app.json', wasm=p/'app.wasm', resources=None, output=p/'out.xapp')
+            args.wasm.write_bytes(module(imported='hotspot_clients'))
+            manifest = dict(id='client-test', name='Test', version='1', permissions=0)
+            args.manifest.write_text(json.dumps(manifest), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'permission'):
+                xapp_tool.command_pack(args)
+            manifest['permissions'] = 16384
+            args.manifest.write_text(json.dumps(manifest), encoding='utf-8')
+            xapp_tool.command_pack(args)
+            blob = args.output.read_bytes()
+            self.assertIn('hotspot_clients', xapp_tool.verify_bytes(blob)['profile']['imports'])
+            with self.assertRaisesRegex(ValueError, 'API 2.20'):
+                xapp_tool.verify_bytes(with_api_minor(blob, 19))
+
     def test_old_descriptor_rejects_new_import(self):
         with tempfile.TemporaryDirectory() as directory:
             p=Path(directory);w=p/'app.wasm';w.write_bytes(module(imported='http_release'))
             resources=p/'resources';resources.mkdir();manifest=p/'app.json'
             manifest.write_text(json.dumps(dict(id='header-test', name='Test', version='1',
-                                                api_minor=19, permissions=96)), encoding='utf-8')
+                                                api_minor=20, permissions=96)), encoding='utf-8')
             args = SimpleNamespace(manifest=manifest, wasm=w, resources=resources, output=p/'test.xapp')
             xapp_tool.command_pack(args)
             current = args.output.read_bytes()

@@ -3,7 +3,7 @@
   "name": "Local Wi-Fi",
   "version": "1.0.0",
   "api_major": 2,
-  "api_minor": 19,
+  "api_minor": 20,
   "permissions": 16387,
   "linear_memory": 0,
   "stack": 4096,
@@ -28,7 +28,8 @@
     "input_state",
     "exit",
     "gfx_submit",
-    "hotspot_start",
+    "hotspot_start_ex",
+    "hotspot_clients",
     "hotspot_receive",
     "hotspot_reply",
     "hotspot_stop"

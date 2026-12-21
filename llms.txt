@@ -6,8 +6,8 @@ Independent native firmware (.bin / ESP-IDF): read docs/native-firmware-ai.md fi
 It routes to ten on-demand topics (docs/native/index.json): hardware, power-input, build, display-ui, audio, network-storage, performance, images-recovery, troubleshooting, provenance.
 Read hardware/power-input/build once, then only relevant topics. Local: python tools/native_context.py --topics display-ui,audio. The reader has no network/model/device calls; hashes pin one documentation set. This is a source-backed contract, not an accepted standalone BSP. Do not run the XApp workflow for a native task. XApp native-ui templates remain XApps.
 
-SDK 2026.12.04.1 (Git tag sdk-2026.12.04.1) builds API 2.19 packages in format 1. Historical SDK releases: docs/sdk-archive.md.
-Install newly built XApps on firmware supporting API 2.19, such as OS 2.0.50.
+SDK 2026.12.21.1 (Git tag sdk-2026.12.21.1) builds API 2.20 packages in format 1. Historical SDK releases: docs/sdk-archive.md.
+Install newly built XApps on firmware supporting API 2.20, such as OS 2.0.56.
 Release-ready artifacts are separate from public availability: follow the official index and docs/releases.md. AMBE is experimental/default OFF; DMR0.1.1 is a connection-test app without voice calls; published history stays immutable. See docs/api-2.17.md for capability and experimental limits.
 
 Official index: https://site.flashbot5.com/developer/v1/index.json
@@ -32,8 +32,8 @@ Product input roles differ from historical CONFIRM/BACK ABI names; follow the do
 No invented SDK declarations, implicit firmware/API edits, credential disclosure or automatic device operations.
 User needs and authorization govern task scope.
 
-Use the same API 2.19 release tag on either Git mirror. Device firmware distribution is separate.
-API 2.19 introduces a local WPA2 hotspot and packaged browser interface for one client. Read docs/api-2.19.md for capability, permissions, lifecycle and quotas.
+Use the same API 2.20 release tag on either Git mirror. Device firmware distribution is separate.
+API 2.20 adds hotspot_start_ex and hotspot_clients for local phone portals, optional eight-digit passwords and DHCP-aware client status. Read docs/api-2.20.md.
 API 2.18 adds 48 kHz mono PCM16LE/Opus resource playback. The API 2.17 voice capabilities include WSS, bounded HTTP/WS headers, explicit HTTP release and native Opus.
 API>=2.17 APPs explicitly wifi_start after preparing large codec state; older APP startup stays unchanged.
 For station Wi-Fi plus a BLE peripheral use docs/wifi-ble-coexist.md. Use the current target API, declare both permissions and opt in through X622_BLE_COEXIST_WIFI in x622_ble_open.

@@ -7,6 +7,7 @@ from xapp.wasm_profile import IMPORTS, EXPORTS, PERMISSIONS
 
 def minimum_minor(name):
     # These gates mirror tools/xapp/xapp_tool.py, not guessed capabilities.
+    if name in ('hotspot_start_ex', 'hotspot_clients'): return 20
     if name.startswith('hotspot_'): return 19
     if name.startswith('opus_') or name in ('media_reserve','crypto_p256','ws_open_ex','ws_status_ex','http_request_headers','http_release'): return 17
     if name in ('ble_open','clock_utc') or name.startswith(('ble_beacon_','udp_','ws_','ambe_')): return 16
@@ -62,6 +63,7 @@ def generate():
                      'Minimum API refers to the import; descriptor extensions can require a newer API.',
                      '48 kHz audio_resource descriptors require API 2.18 or later.',
                      'WIFI_HOTSPOT requires API 2.19 and shares the 48 KiB network memory limit.',
+                     'hotspot_start_ex and hotspot_clients require API 2.20 and WIFI_HOTSPOT.',
                      'Static package/profile validation does not execute device services.',
                      'AMBE imports are experimental, disabled by default and not approved for production transmit.',
                      'No requirement to import unused random or other unused APIs.']}

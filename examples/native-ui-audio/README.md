@@ -6,7 +6,7 @@
 上/下选择，启动键先松手。同一操作只由 input_state 解释，不再消费重复事件。
 PCM 为 16000Hz、单声道、PCM16LE；music.pcm 1.2 秒，effect.pcm 0.15 秒，低增益避免模板叠加削波。
 8192 字节纹理预算，8 行 DMA；运行时额外音频/系统堆仍需目标设备确认。
-api_major=2/api_minor=19，权限 INPUT|DISPLAY_FOREGROUND|AUDIO_PLAYBACK。
+api_major=2/api_minor=20，权限 INPUT|DISPLAY_FOREGROUND|AUDIO_PLAYBACK。
 系统按键音由固件仲裁，模板不关闭系统声音、不改变系统音量、不直接操作 I2S。
 
 启动器图标和 PCM 演示资源按 CC0-1.0 提供；字体按 launcher/OFL.txt。

@@ -3,7 +3,7 @@
   "name": "BLE Session",
   "version": "0.1.0",
   "api_major": 2,
-  "api_minor": 19,
+  "api_minor": 20,
   "permissions": 259,
   "linear_memory": 0,
   "stack": 4096,

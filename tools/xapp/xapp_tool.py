@@ -17,7 +17,7 @@ import presentation
 
 MAGIC = b"XAPP"
 FORMAT_VERSION = 1
-BUILD_API = (2, 19)
+BUILD_API = (2, 20)
 HEADER_SIZE = 256
 HEADER = struct.Struct("<4sHHIIHHIIIIIIIHH40s48s16s32s64sI")
 MAX_PACKAGE = 8 * 1024 * 1024
@@ -156,6 +156,8 @@ def verify_bytes(data: bytes) -> dict:
         raise ValueError("input_state requires API 2.2")
     if "exit" in h["profile"]["imports"] and h["api_minor"] < 11:
         raise ValueError("exit requires API 2.11")
+    if h["api_minor"] < 20 and {"hotspot_start_ex", "hotspot_clients"}.intersection(h["profile"]["imports"]):
+        raise ValueError("hotspot_start_ex / hotspot_clients require API 2.20")
     if h["api_minor"] < 17 and any(n in ("media_reserve","crypto_p256","ws_open_ex","ws_status_ex","http_request_headers","http_release") or n.startswith("opus_") for n in h["profile"]["imports"]):
         raise ValueError("secure transport / Opus requires API 2.17")
     if h["api_minor"] < 16 and any(n in ("ble_open","clock_utc") or n.startswith(("ble_beacon_","udp_","ws_","ambe_")) for n in h["profile"]["imports"]):

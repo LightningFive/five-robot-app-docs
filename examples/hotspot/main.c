@@ -5,6 +5,8 @@ static product_input_t keys;
 static x622_hotspot_info_t hotspot;
 static x622_hotspot_request_t request;
 static uint8_t switch_value;
+static uint64_t next_check_ms;
+static int clients;
 static int active, stop_pending, ready, exiting;
 static x622_gfx_command_t screen[] = {
     {.opcode=X622_GFX_FILL_RECT, .w=240, .h=240, .color=0x0841},
@@ -40,6 +42,7 @@ static void address(char out[16]) {
 static int draw(const char* error) {
     char ip[16] = {0};
     if (active && !stop_pending) address(ip);
+    label(1, active && clients == 1 ? "Phone connected" : "Local Wi-Fi");
     label(2, error ? error : active ? hotspot.ssid : "Hotspot off");
     label(3, active && !stop_pending ? "Wi-Fi password:" : "");
     label(4, active && !stop_pending ? hotspot.password : "");
@@ -71,6 +74,8 @@ static void serve(void) {
 void xapp_init(void) {
     product_input_reset(&keys);
     switch_value = 0;
+    next_check_ms = 0;
+    clients = 0;
     active = stop_pending = exiting = 0;
     ready = draw(NULL);
 }
@@ -94,11 +99,24 @@ void xapp_tick(uint64_t now) {
             (void)draw(stop_pending ? "Stop unconfirmed" : NULL);
         } else {
             static const char page[] = "index.html";
-            active = x622_hotspot_start(page, sizeof(page) - 1, &hotspot, sizeof(hotspot)) == 0;
+            clients = 0;
+            next_check_ms = now;
+            active = x622_hotspot_start_ex(page, sizeof(page) - 1, &hotspot, sizeof(hotspot),
+                X622_HOTSPOT_PORTAL | X622_HOTSPOT_NUMERIC_PIN | X622_HOTSPOT_WAIT_FOR_IP) == 0;
             (void)draw(active ? NULL : "Check Wi-Fi setup");
         }
     }
-    if (active && !stop_pending) serve();
+    if (active && !stop_pending) {
+        serve();
+        if (now >= next_check_ms) {
+            next_check_ms = now + 250;
+            const int count = x622_hotspot_clients();
+            if (count != clients) {
+                clients = count;
+                (void)draw(count < 0 ? "Check connection" : NULL);
+            }
+        }
+    }
 }
 
 void xapp_event(uint32_t type, uint32_t a, uint32_t b, uint32_t c, uint32_t d) {
