@@ -81,7 +81,7 @@ class WorkflowContracts(unittest.TestCase):
             for value in ('../outside', '/outside', 'C:/outside', 'C:outside', '..\\outside', 'a/../../outside', ''):
                 with self.assertRaises(ValueError, msg=value):
                     local(base, value)
-            self.assertEqual(local(base, '资源/文件.txt'), base/'资源/文件.txt')
+            self.assertEqual(local(base, '资源/文件.txt'), base.resolve() / '资源/文件.txt')
 
     def test_shared_launcher_inputs_invalidate_the_build_fingerprint(self):
         with tempfile.TemporaryDirectory() as directory:
