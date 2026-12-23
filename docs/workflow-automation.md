@@ -8,8 +8,8 @@
 
 ```sh
 python tools/workflow.py prepare --app work/demo --id demo --name "Demo" --template native-ui --capabilities ui --inline-context
-# AI 读取返回的 context 与模板，一次写业务、资源生成器和相关测试。
-python tools/workflow.py build --app work/demo
+# AI 完成业务、两张配图和测试后运行
+python tools/workflow.py build --app work/demo --with-artwork
 ```
 
 `prepare` 自动复制模板、准备需要的新中文名资产并生成能力上下文。默认模板不下载字体依赖；
@@ -23,12 +23,23 @@ python tools/workflow.py build --app work/demo
 图标和中英文标题。不要再运行同义的四条手工命令。SDK 全套回归仍由 SDK 维护者/CI 运行；
 发布服务器仍从最终包独立复验，不复用客户端的“通过”结论。
 
+## AI 一键配图
+
+AI 在实现应用时使用可用的生图或绘图工具制作两张独立静态 PNG，实际打开检查。图标用一眼可辨的主体，避免微小文字；宣传图用 3:2 横版构图展示应用的核心功能，标题清晰、四周留白，配色与图标一致。禁止模板图、空图、单纯拉伸截图或虚构功能。没有绘图能力时明确说明缺项，不能声称已完成。
+
+| 用途 | APP 源文件 | 精确像素 | 与安装包同目录交付 |
+|---|---|---|---|
+| 应用图标 | `app.json` 的 `launcher.icon`，默认 `launcher/icon.png` | 64×64 | `<id>.icon.png` |
+| 官网宣传图 | `marketing/cover.png` | 1200×800 | `<id>.cover.png` |
+
+一键生成的 `run` 和 `build` 均加 `--with-artwork`。工具使用已有的 launcher 依赖检查两张图的格式、尺寸和可见内容，返回 `artwork` 路径与 SHA-256。只把缩至 32×32 的设备图标写入启动信息，宣传图不放入 `resources/`。工具不会代替 AI 设计图片或上传网站。旧工程仍可使用原构建命令。
+
 ## 单次提交接口
 
 已经获得本能力契约的 AI 或网页生成器可以一次提交源码和元数据：
 
 ```sh
-python tools/workflow.py run --request request.json --app work/demo
+python tools/workflow.py run --request request.json --app work/demo --with-artwork
 ```
 
 请求结构如下，`files` 的完整业务源码由 AI 提供，工具不会调用另一个模型补写功能：
@@ -42,6 +53,8 @@ python tools/workflow.py run --request request.json --app work/demo
   "capabilities": ["ui"],
   "imports": [],
   "files": {
+    "launcher/icon.png": {"base64": "图标的 Base64"},
+    "marketing/cover.png": {"base64": "宣传图的 Base64"},
     "main.c": "这里放完整业务源码",
     "tests/app_test.c": "这里放包含真实业务实现的测试源码"
   },
@@ -55,7 +68,7 @@ python tools/workflow.py run --request request.json --app work/demo
 }
 ```
 
-此段是接口示意，两个中文占位字符串不是可构建的 C。文本文件按 UTF-8 写入，二进制文件
+此段是接口示意，示例占位内容须替换为真实源码和图片数据。文本文件按 UTF-8 写入，二进制文件
 可以使用 `{"base64":"..."}`。所有路径限定于当前 APP；拒绝目录穿越、符号链接和公共 SDK 头文件替身。
 `imports` 是业务用到的真实导入名，追加到模板的必需接口；不要求加入未使用的 random。
 工具从同发行的 `api.json` 推导权限。显式权限不足或请求了其他 API 版本时立即报错。

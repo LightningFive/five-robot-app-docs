@@ -1,5 +1,7 @@
 """Workflow orchestration, real CLI/build, cache corruption and fail-closed delivery."""
+import base64
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -46,12 +48,15 @@ class WorkflowContracts(unittest.TestCase):
         self.assertEqual(len(prompt.splitlines()), 1)
         self.assertEqual(prompt.count('。'), 1)
         for required in ('raw.githubusercontent.com', 'gitee.com', '.xapp',
-                         '【填写需求】'):
+                         '64×64', '1200×800', '【填写需求】'):
             self.assertIn(required, prompt)
         self.assertIn('](docs/xapp-prompt.txt)', (ROOT/'README.md').read_text(encoding='utf-8'))
         workflow = (ROOT/'docs/ai-workflow.md').read_text(encoding='utf-8')
         self.assertIn('](xapp-prompt.txt)', workflow)
         self.assertIn('API 2.20', workflow)
+        for requirement in ('64×64', '1200×800', 'launcher/icon.png', 'marketing/cover.png', '--with-artwork'):
+            self.assertIn(requirement, workflow)
+            self.assertIn(requirement, context([], template='hello')[0])
         self.assertLess((ROOT/'docs/ai-workflow.md').stat().st_size, 4000)
         rules = (ROOT/'docs/ai-reference.md').read_text(encoding='utf-8')
         for group in ('BASE', 'ENV', 'APP', 'ABI', 'RUN', 'KEY', 'GFX', 'MEM', 'AUD', 'NET', 'IO', 'STATE', 'TEST', 'SHIP'):
@@ -187,6 +192,58 @@ class WorkflowCLI(unittest.TestCase):
             self.assertFalse((base/'target').exists())
             request.write_text(json.dumps({'id':'escape-test','name':'Escape Test','files':[]}), encoding='utf-8')
             self.assertIn('WF-REQUEST', self.call('run','--request',request,'--app',base/'target',ok=False)['message'])
+
+    def test_ai_artwork_delivery_and_cache(self):
+        from python_dependencies import inspect_launcher
+        if not all(info['ready'] for info in inspect_launcher().values()):
+            self.skipTest('Run bootstrap.py --features launcher for the artwork integration test')
+        from PIL import Image
+
+        def fixture(size, color):
+            image = Image.new('RGB', size, color)
+            image.putpixel((0, 0), (255, 255, 255))
+            buffer = io.BytesIO()
+            image.save(buffer, format='PNG')
+            return buffer.getvalue()
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            app, output = root/'demo', root/'demo.xapp'
+            icon = fixture((64, 64), 'blue')
+            cover = fixture((1200, 800), 'green')
+            files = {'launcher/icon.png': icon, 'marketing/cover.png': cover}
+            request = root/'request.json'
+            request.write_text(json.dumps({'id':'art-test', 'name':'Art Test',
+                'files': {name:{'base64':base64.b64encode(data).decode()} for name,data in files.items()}}))
+            args = ('--app', app, '--offline', '-o', output, '--with-artwork')
+            first = self.call('run', '--request', request, *args)
+            for key, data in [('icon', icon), ('cover', cover)]:
+                delivered = root/('demo.' + key + '.png')
+                self.assertEqual(delivered.read_bytes(), data)
+                self.assertEqual(first['artwork'][key]['sha256'], digest(delivered))
+            self.assertTrue(self.call('build', *args)['cache_hit'])
+            (root/'demo.cover.png').write_bytes(b'bad cache')
+            self.assertFalse(self.call('build', *args)['cache_hit'])
+            self.assertEqual((root/'demo.cover.png').read_bytes(), cover)
+            # A cover-only change must never affect the installable payload.
+            (app/'marketing/cover.png').write_bytes(fixture((1200, 800), 'orange'))
+            second = self.call('build', *args)
+            self.assertNotEqual(first['artwork']['cover'], second['artwork']['cover'])
+            self.assertEqual(first['sha256'], second['sha256'])
+            for name, invalid in [('launcher/icon.png', fixture((32, 32), 'red')),
+                                  ('marketing/cover.png', fixture((800, 1200), 'red')),
+                                  ('marketing/cover.png', cover[:60]), ('marketing/cover.png', None)]:
+                with self.subTest(name=name):
+                    if invalid is None:
+                        (app/name).unlink()
+                    else:
+                        (app/name).write_bytes(invalid)
+                    failure = self.call('build', *args, ok=False)
+                    self.assertIn(name, failure['message'])
+                    self.assertEqual(failure['rule_id'], 'APP-04')
+                    self.assertEqual(digest(output), second['sha256'])
+                    self.assertEqual(digest(root/'demo.cover.png'), second['artwork']['cover']['sha256'])
+                    (app/name).write_bytes(files[name])
 
     def test_real_one_call_delivery_incremental_assets_and_failure_preserve_output(self):
         with tempfile.TemporaryDirectory(prefix='workflow-中文-') as folder:

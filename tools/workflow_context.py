@@ -90,6 +90,9 @@ def context(selected, template='native-ui'):
              'Do not edit firmware/API or connect/install without authorization. Meaningful APP tests use the real implementation. '
              'Static/host tests never prove final WASM execution or hardware FPS/audio/network. '
              'Missing runtime/preview stays not_run. Do not run SDK-wide tests for each APP.',
+             'AI must create two original, matching static PNGs: 64×64 APP icon at launcher/icon.png '
+             '(replace the template; check legibility at 32×32) and 1200×800 website artwork at marketing/cover.png '
+             'showing real features. No placeholders or upscaled icons. Deliver both with build/run --with-artwork.',
              '## Selected rules']
     for number in sorted({CAPABILITIES[name][0] for name in selected}, key=int):
         parts.append(section(number))

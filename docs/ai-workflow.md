@@ -1,6 +1,6 @@
 # AI 开发 XApp：自动工作流
 
-API 2.20 固定标签为 `sdk-2026.12.21.1`。复用同版 SDK，或从 GitHub/Gitee 浅克隆一次。发行 ZIP 按配套清单校验。在 SDK 根目录运行，需要 Python 3.10+。[一句话提示词](xapp-prompt.txt)
+用 GitHub/Gitee 的 `main`，在 SDK 根目录运行 Python 3.10+。旧标签 `sdk-2026.12.21.1` 无配图检查。[一句话提示词](xapp-prompt.txt)
 
 模板和打包器统一生成 API 2.20 的 XApp，安装前确认固件支持 API 2.20。[API 契约](api-2.20.md) · [历史归档](sdk-archive.md)
 
@@ -14,17 +14,20 @@ python tools/workflow.py prepare --app work/my-app --id my-app --name "My App" -
 
 用 `context_text` 查实际接口，用 `editable_files` 定位源码。中文名缺字时由工具准备字体。保留模板的启动松手、退出、首屏与清理。可选能力为 ui/gfx/audio/http/net/ble/opus/stream/tracker/signal/datagram/crypto/gateway/hotspot/storage/device。
 
-首次写全业务、资源生成器和最坏分支测试，不拆成计划、骨架、补资源等多轮。JSON 请求的 `imports` 追加实际业务接口，工具核对接口和权限要求。
+一次写全业务和最坏分支测试。AI 须按需求原创两张 PNG，风格统一，禁止占位图。
+
+- `launcher/icon.png` 为 64×64 应用图标，替换模板，缩到 32×32 仍清晰。
+- `marketing/cover.png` 为 1200×800 官网宣传图，独立构图展示真实玩法或功能，不放大图标充数。
 
 2. 编写完成后，一次交付：
 
 ```sh
-python tools/workflow.py build --app work/my-app
+python tools/workflow.py build --app work/my-app --with-artwork
 ```
 
-工具准备缺项、构建、检查包、执行 `workflow.json` 的 APP 测试，交付包、源码 ZIP 和报告。相同输入复用验证。失败时按日志修正后重试本步。
+交付 .xapp、两张独立原图、源码和报告。缺图须补齐，不能跳过检查。
 
-已掌握契约且有源码时，将源码与元数据合为 JSON，一次 `run` 完成创建到交付，见[自动化接口](workflow-automation.md)。工具不调用模型；计划、复述、例行检查不另起 Agent。
+有源码时可用 [run --with-artwork](workflow-automation.md)。工具不调用模型，例行步骤不另起 Agent。
 
 ## 每个 APP 都必须保留
 

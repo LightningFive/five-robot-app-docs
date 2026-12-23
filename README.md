@@ -28,7 +28,7 @@ python tools/workflow.py build --app work/my-app
 
 ## 给 AI 的复制入口
 
-[复制一句话提示词](docs/xapp-prompt.txt)，填入需求后发给 AI。
+[复制一句话提示词](docs/xapp-prompt.txt)，填入需求后发给 AI。使用 `main` 的[配图流程](docs/workflow-automation.md)同时交付 .xapp、64×64 应用图标和 1200×800 官网宣传图。
 
 [精简执行入口](docs/ai-workflow.md)按实际能力返回真实声明和规则。完整规则保留在 [ai-reference.md](docs/ai-reference.md)。源码齐全的集成可一次提交 JSON 请求从创建到交付，详见[自动化接口](docs/workflow-automation.md)。
 

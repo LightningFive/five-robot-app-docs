@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python tools/bootstrap.py
+      - run: python tools/bootstrap.py --features launcher
       - run: python tools/test_sdk.py

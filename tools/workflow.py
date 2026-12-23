@@ -237,7 +237,8 @@ def prepare(args, request=None):
         result = _prepare(staged, request)
         staged.app.rename(target)
     result.update(app=str(target), context=str(target/'.xapp-workflow/context.md'),
-                  next='Implement this APP and its relevant tests; then python tools/workflow.py build --app ' + json.dumps(str(target)))
+                  next='Implement the APP, tests, 64×64 icon and 1200×800 website cover; then '
+                       'python tools/workflow.py build --with-artwork --app ' + json.dumps(str(target)))
     if args.inline_context:
         result['context_text'] = (target/'.xapp-workflow/context.md').read_text(encoding='utf-8')
         result['editable_files'] = {name: (target/name).read_text(encoding='utf-8')
@@ -322,7 +323,6 @@ def _prepare(args, request=None):
     text, metadata = context(selected, template)
     (work/'context.md').write_text(text, encoding='utf-8')
     return {'status': 'prepared', 'app': str(app), 'context': str(work/'context.md'), **metadata, 'preflight':plan,
-            'next': 'Implement this APP and its relevant tests; then python tools/workflow.py build --app ' + json.dumps(str(app)),
             'model_calls_by_tool': 0, 'device_operations': 0}
 
 
@@ -350,6 +350,41 @@ def hook(spec, app, work, tools, log, index, *, package=None):
     else:
         raise ValueError('WF-HOOK: supported kinds are python and c')
     run(command, cwd=app, log=log, timeout=timeout)
+
+
+def check_artwork(app, manifest, output):
+    from PIL import Image
+    result = {}
+    for role, name, size in [('icon', manifest.get('launcher', {}).get('icon'), (64, 64)),
+                             ('cover', 'marketing/cover.png', (1200, 800))]:
+        path = local(app, name)
+        expected = f'APP-04: {name} requires a {size[0]}x{size[1]} static PNG'
+        if not path.is_file():
+            raise ValueError(expected + ' (missing)')
+        data = path.read_bytes()
+        try:
+            with Image.open(io.BytesIO(data), formats=['PNG']) as image:
+                if image.size != size or image.is_animated:
+                    raise ValueError(f'{expected}, got {image.width}x{image.height}, frames={image.n_frames}')
+                image.verify()
+            # verify() checks PNG chunks, so reopen to actually decode the pixels.
+            with Image.open(io.BytesIO(data), formats=['PNG']) as image:
+                rgba = image.convert('RGBA')
+                if not rgba.getbbox() or all(lo == hi for lo, hi in rgba.getextrema()):
+                    raise ValueError(expected + ' (blank)')
+        except (OSError, SyntaxError, Image.DecompressionBombError) as error:
+            raise ValueError(expected + ' (invalid file)') from error
+        result[role] = {'source': name, 'path': str(output.with_suffix('.' + role + '.png')),
+                        'width': size[0], 'height': size[1], 'sha256': sha(data)}
+    return result
+
+
+def artwork_matches(report, output, required):
+    images = report['workflow'].get('artwork', {})
+    if not required:
+        return not images
+    return all(sha(output.with_suffix('.' + role + '.png').read_bytes()) == images[role]['sha256']
+               for role in ('icon', 'cover'))
 
 
 def deliver(files):
@@ -405,7 +440,8 @@ def build_app(args):
                     verify_bytes(data)
                     if report['package_sha256'] == receipt['package_sha256'] == sha(data) and \
                        sha(output.with_suffix('.source.zip').read_bytes()) == receipt['source_sha256'] and \
-                       sha(output.with_suffix('.validation.json').read_bytes()) == receipt['report_sha256']:
+                       sha(output.with_suffix('.validation.json').read_bytes()) == receipt['report_sha256'] and \
+                       artwork_matches(report, output, args.with_artwork):
                         (work/'failure.json').unlink(missing_ok=True)
                         return summary(output, report, started, [], True)
                 except (OSError, ValueError, KeyError):
@@ -434,8 +470,11 @@ def build_app(args):
                 write_json(work/('asset-' + str(index) + '.json'), {'key': key,
                     'outputs': {str(p.relative_to(app)): sha(p.read_bytes()) for p in outputs}})
             manifest = read_json(app/'app.json')
-            if manifest.get('launcher') and not cached_launcher_available(manifest['launcher'], app):
+            generate_launcher = manifest.get('launcher') and not cached_launcher_available(manifest['launcher'], app)
+            if args.with_artwork or generate_launcher:
                 launcher_dependencies(args, log)
+            artwork = check_artwork(app, manifest, output) if args.with_artwork else {}
+            if generate_launcher:
                 with redirect_stdout(log):
                     raw, _ = launcher(manifest['launcher'], app)
                     cache_launcher(manifest['launcher'], app, raw)
@@ -478,6 +517,15 @@ def build_app(args):
                 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as bundle:
                     for path in app_files(app):
                         bundle.write(path, path.relative_to(app).as_posix())
+                extras = []
+                if artwork:
+                    report['workflow']['artwork'] = artwork
+                    for role, image in artwork.items():
+                        staged = Path(temporary)/(role + '.png')
+                        shutil.copyfile(local(app, image['source']), staged)
+                        if sha(staged.read_bytes()) != image['sha256']:
+                            raise ValueError('WF-INPUT: artwork changed during delivery')
+                        extras.append((staged, Path(image['path'])))
                 report['source_archive_sha256'] = sha(archive.read_bytes())
                 write_json(Path(temporary)/'app.validation.json', report)
                 receipt_candidate = work/'receipt-candidate.json'
@@ -486,7 +534,7 @@ def build_app(args):
                     'report_sha256': sha((Path(temporary)/'app.validation.json').read_bytes())})
                 deliver([(candidate, output), (archive, output.with_suffix('.source.zip')),
                     (Path(temporary)/'app.validation.json', output.with_suffix('.validation.json')),
-                    (receipt_candidate, work/'receipt.json')])
+                    *extras, (receipt_candidate, work/'receipt.json')])
             (work/'failure.json').unlink(missing_ok=True)
             return summary(output, report, started, stages, False)
         except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
@@ -506,6 +554,7 @@ def summary(output, report, started, stages, hit):
     return {'status': 'candidate', 'package': str(output), 'report': str(output.with_suffix('.validation.json')),
             'source': str(output.with_suffix('.source.zip')), 'bytes': report['package_bytes'],
             'sha256': report['package_sha256'], 'cache_hit': hit,
+            **({'artwork': report['workflow']['artwork']} if 'artwork' in report['workflow'] else {}),
             'elapsed_ms': round((time.monotonic()-started)*1000), 'stages': stages,
             'app_tests': report['workflow']['app_tests']['status'], 'runtime_tested': False,
             'hardware_tested': False, 'model_calls_by_tool': 0, 'device_operations': 0}
@@ -521,6 +570,7 @@ def main():
     parser.add_argument('--id'); parser.add_argument('--name'); parser.add_argument('--name-zh')
     parser.add_argument('--zig', type=Path); parser.add_argument('--wabt', type=Path)
     parser.add_argument('--offline', action='store_true'); parser.add_argument('--fresh', action='store_true')
+    parser.add_argument('--with-artwork', action='store_true', help='Validate and export the 64x64 icon and 1200x800 website cover with build/run')
     parser.add_argument('--inline-context', action='store_true', help='Return selected contracts and template source in the prepare response')
     parser.add_argument('-o', '--output', type=Path)
     args = parser.parse_args()
